@@ -13,7 +13,7 @@ const MOVIES = Array.from({ length: 30 }, (_, i) => ({
 const links = () => screen.getAllByRole("link")
 
 function renderViews(movies = MOVIES) {
-  render(<MovieViews movies={movies} movieViewMode="timeline" username="ana" onViewModeChange={() => {}} />)
+  render(<MovieViews movies={movies} movieViewMode="timeline" onViewModeChange={() => {}} />)
 }
 
 describe("MovieViews", () => {
@@ -77,5 +77,26 @@ describe("MovieViews", () => {
     expect(links()).toHaveLength(20)
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     delete Element.prototype.scrollIntoView
+  })
+
+  it("con un historial largo muestra por partes", () => {
+    const history = Array.from({ length: 70 }, (_, i) => ({
+      title: `Película ${i}`,
+      link: `https://boxd.it/${i}`,
+      year: "2000",
+      rating: 3,
+      watchedDate: i < 50 ? "2025-01-01" : "2020-01-01",
+    }))
+    render(<MovieViews movies={history} movieViewMode="timeline" onViewModeChange={() => {}} />)
+    const shown = () => document.querySelectorAll(".rd-timeline-row").length
+
+    fireEvent.click(screen.getByText("Ver todas (70)"))
+    expect(shown()).toBe(60)
+    fireEvent.click(screen.getByText("Mostrar 10 más"))
+    expect(shown()).toBe(70)
+
+    fireEvent.change(screen.getByLabelText("Vista en"), { target: { value: "2020" } })
+    expect(shown()).toBe(20)
+    expect(screen.queryByText(/Mostrar/)).not.toBeInTheDocument()
   })
 })

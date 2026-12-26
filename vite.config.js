@@ -1,9 +1,12 @@
-import { defineConfig } from "vitest/config"
-import { loadEnv } from "vite"
-import react from "@vitejs/plugin-react"
+import { defineConfig, loadEnv } from "vite"
+import babel from "@rolldown/plugin-babel"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { buildTmdbUpstreamUrl } from "./api/_lib/tmdbUpstream.js"
 import { resolveAvailability } from "./api/_lib/availability.js"
+import { resolveLeaving } from "./api/_lib/leaving.js"
+import { resolveShortLink } from "./api/_lib/shortLink.js"
 import { fetchWatchlistPage } from "./api/_lib/watchlistPage.js"
+import { serviceWorker } from "./pwa/serviceWorkerPlugin.js"
 
 const TMDB_PROXY_PREFIX = "/api/tmdb"
 
@@ -51,12 +54,23 @@ export default defineConfig(({ mode }) => {
     },
   }
 
-  const serveWatchlist = {
-    name: "serve-watchlist",
+  // La cuota gratuita es corta: una consulta por sesión de desarrollo.
+  let leaving = null
+
+  const serveApi = {
+    name: "serve-api",
     configureServer(server) {
       server.middlewares.use("/api/watchlist", async (req, res) => {
         const { searchParams } = new URL(req.originalUrl, "http://localhost")
         sendJson(res, await fetchWatchlistPage(Object.fromEntries(searchParams)))
+      })
+      server.middlewares.use("/api/resolve", async (req, res) => {
+        const { searchParams } = new URL(req.originalUrl, "http://localhost")
+        sendJson(res, await resolveShortLink(Object.fromEntries(searchParams)))
+      })
+      server.middlewares.use("/api/leaving", async (_req, res) => {
+        leaving ??= resolveLeaving(env.STREAMING_AVAILABILITY_API_KEY)
+        sendJson(res, await leaving)
       })
       server.middlewares.use("/api/availability", async (req, res) => {
         const payload = await readJson(req)
@@ -66,7 +80,13 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), rejectDisallowedTmdb, serveWatchlist],
+    plugins: [
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
+      rejectDisallowedTmdb,
+      serveApi,
+      serviceWorker(),
+    ],
     server: {
       proxy: {
         "/rss-proxy": {
@@ -84,11 +104,6 @@ export default defineConfig(({ mode }) => {
           },
         },
       },
-    },
-    test: {
-      environment: "jsdom",
-      setupFiles: ["./src/test/setup.js"],
-      include: ["{src,api}/**/*.{test,spec}.{js,jsx}"],
     },
   }
 })

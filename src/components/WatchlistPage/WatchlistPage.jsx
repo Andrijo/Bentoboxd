@@ -2,7 +2,9 @@ import { useState } from "react"
 import ErrorNotice from "../ErrorNotice.jsx"
 import SegmentedControl from "../Panel/SegmentedControl.jsx"
 import PlatformTile from "../PlatformsPanel/PlatformTile.jsx"
+import LeavingSoon from "./LeavingSoon.jsx"
 import WatchlistMovies from "./WatchlistMovies.jsx"
+import { useLeavingSoon } from "../../hooks/useLeavingSoon.js"
 import { useWatchlist } from "../../hooks/useWatchlist.js"
 import { countPlatforms, filterWatchlist } from "../../utils/watchlistFilters.js"
 import { useMessages } from "../../i18n/index.js"
@@ -18,6 +20,8 @@ export default function WatchlistPage({ username, profileLoading }) {
   const { movies, logos, total, done, describeError, retry } = useWatchlist(username, {
     enabled: !profileLoading,
   })
+
+  const leaving = useLeavingSoon()
 
   const available = filterWatchlist(movies, { group: "available" }).length
   const platforms = countPlatforms(movies)
@@ -36,7 +40,9 @@ export default function WatchlistPage({ username, profileLoading }) {
     <section className="rd-page" aria-labelledby="rd-watchlist-title">
       <div className="rd-watchlist">
         <div>
-          <h2 id="rd-watchlist-title" className="rd-panel-title">{t.watchlist.title}</h2>
+          <h2 id="rd-watchlist-title" className="rd-panel-title">
+            {t.watchlist.title}
+          </h2>
           <p className="rd-game-profile">@{username}</p>
           <p className="rd-watchlist-text">{t.watchlist.subtitle}</p>
         </div>
@@ -65,6 +71,8 @@ export default function WatchlistPage({ username, profileLoading }) {
           <ErrorNotice message={t.watchlist.failedCount(failed)} onRetry={retry} />
         )}
 
+        <LeavingSoon movies={leaving} watchlist={movies} watchlistReady={done} />
+
         {movies.length > 0 && (
           <>
             <div role="group" aria-label={t.watchlist.platforms} className="rd-watchlist-platforms">
@@ -84,7 +92,8 @@ export default function WatchlistPage({ username, profileLoading }) {
                 type="button"
                 className="rd-btn-outline"
                 aria-expanded={showAllPlatforms}
-                onClick={() => setShowAllPlatforms((shown) => !shown)}>
+                onClick={() => setShowAllPlatforms((shown) => !shown)}
+              >
                 {showAllPlatforms
                   ? t.watchlist.showTopPlatforms
                   : t.watchlist.showAllPlatforms(platforms.length)}
@@ -99,6 +108,7 @@ export default function WatchlistPage({ username, profileLoading }) {
             <WatchlistMovies
               label={platform ? t.common.moviesOn(platform) : t.watchlist.filters[group]}
               movies={filterWatchlist(movies, { group, platform })}
+              leaving={leaving}
             />
           </>
         )}

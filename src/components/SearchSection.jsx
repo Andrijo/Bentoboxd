@@ -44,7 +44,8 @@ export default function SearchSection({
         alignItems: "center",
         flexWrap: "wrap",
         borderBottom: "1px solid rgb(var(--fg-rgb) / 0.04)",
-      }}>
+      }}
+    >
       <label htmlFor="rd-profile-input" className="rd-sr-only">
         {t.search.label}
       </label>
@@ -71,7 +72,8 @@ export default function SearchSection({
             onClick={() => {
               onUrlChange("")
               inputRef.current?.focus()
-            }}>
+            }}
+          >
             <span aria-hidden="true">✕</span>
           </button>
         )}
@@ -81,7 +83,8 @@ export default function SearchSection({
         disabled={loading}
         type="submit"
         aria-busy={loading}
-        className="rd-search-btn rd-btn-solid">
+        className="rd-search-btn rd-btn-solid"
+      >
         {loading ? (
           <>
             <span className="rd-spinner" aria-hidden="true" />
@@ -103,7 +106,8 @@ export default function SearchSection({
           type="button"
           aria-expanded={showRecents}
           className="rd-btn-outline"
-          onClick={() => setShowRecents((open) => !open)}>
+          onClick={() => setShowRecents((open) => !open)}
+        >
           {t.search.recents}
         </button>
       )}

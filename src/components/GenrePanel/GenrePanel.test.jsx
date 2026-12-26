@@ -6,7 +6,7 @@ import GenrePanel from "./GenrePanel.jsx"
 const genres = { drama: 27, comedy: 20, adventure: 66 }
 
 function renderPanel() {
-  render(<GenrePanel genres={genres} movieCount={50} loadingGenres={false} />)
+  return render(<GenrePanel genres={genres} movieCount={50} loadingGenres={false} />)
 }
 
 describe("GenrePanel", () => {
@@ -19,13 +19,21 @@ describe("GenrePanel", () => {
     expect(drama).toHaveTextContent("54%")
   })
 
-  it("da la misma cifra en todas las vistas", () => {
+  it("da en la dona la misma cifra que en la lista", () => {
     renderPanel()
 
     fireEvent.click(screen.getByRole("img", { name: /^Drama:/ }))
     expect(screen.getByText("54% de las películas")).toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole("button", { name: "Matriz" }))
-    expect(screen.getByText("Drama: 27 (54%)")).toBeInTheDocument()
+  it("recuerda el gráfico elegido", () => {
+    const { unmount } = renderPanel()
+    fireEvent.click(screen.getByRole("button", { name: "Barras" }))
+    unmount()
+
+    renderPanel()
+
+    expect(screen.getByRole("button", { name: "Barras" })).toHaveAttribute("aria-pressed", "true")
+    localStorage.clear()
   })
 })

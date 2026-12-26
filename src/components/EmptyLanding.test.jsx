@@ -30,16 +30,22 @@ describe("EmptyLanding", () => {
   it("permite quitar un perfil reciente", () => {
     const onProfileRemove = vi.fn()
     render(
-      <EmptyLanding
-        {...baseProps}
-        recentProfiles={["ana"]}
-        onProfileRemove={onProfileRemove}
-      />,
+      <EmptyLanding {...baseProps} recentProfiles={["ana"]} onProfileRemove={onProfileRemove} />,
     )
 
     fireEvent.click(screen.getByRole("button", { name: "Quitar @ana de recientes" }))
 
     expect(onProfileRemove).toHaveBeenCalledWith("ana")
+  })
+
+  it("muestra los recientes antes de la explicación", () => {
+    render(<EmptyLanding {...baseProps} recentProfiles={["ana"]} />)
+
+    expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
+      "Perfiles recientes",
+      "Tu Letterboxd, en un dashboard",
+      "Analiza todo tu historial",
+    ])
   })
 
   it("no se muestra mientras carga ni cuando ya hay películas", () => {

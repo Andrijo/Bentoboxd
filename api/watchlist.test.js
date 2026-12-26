@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { fetchWatchlistPage, parseWatchlistPage } from "./_lib/watchlistPage.js"
 
@@ -44,8 +43,15 @@ describe("fetchWatchlistPage", () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it.each([[404, 404], [403, 502], [500, 502]])("traduce un %i de Letterboxd a %i", async (upstream, expected) => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: upstream })))
+  it.each([
+    [404, 404],
+    [403, 502],
+    [500, 502],
+  ])("traduce un %i de Letterboxd a %i", async (upstream, expected) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: upstream })),
+    )
 
     expect((await fetchWatchlistPage({ user: "andrijo" })).status).toBe(expected)
   })

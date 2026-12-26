@@ -12,9 +12,15 @@ describe("MonthlyPanel", () => {
   it("describe cada mes, incluido el que no tiene películas", () => {
     render(<MonthlyPanel movies={MOVIES} />)
 
-    expect(screen.getByRole("button", { name: "ene 2026: 1 película, nota media 5.0" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "feb 2026: 0 películas, sin nota" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "mar 2026: 2 películas, nota media 3.5" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "ene 2026: 1 película, nota media 5.0" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "feb 2026: 0 películas, sin nota" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "mar 2026: 2 películas, nota media 3.5" }),
+    ).toBeInTheDocument()
   })
 
   it("arranca en el último mes y cambia al enfocar otro", () => {
@@ -44,5 +50,19 @@ describe("MonthlyPanel", () => {
     const full = Array.from({ length: 50 }, (_, i) => MOVIES[i % MOVIES.length])
     rerender(<MonthlyPanel movies={full} />)
     expect(screen.getByText(/primer mes puede estar incompleto/)).toBeInTheDocument()
+  })
+
+  it("con años de historial agrupa por año y deja elegir uno", () => {
+    const history = [...MOVIES, { watchedDate: "2019-05-01", rating: 2 }]
+    render(<MonthlyPanel movies={history} scope="export" />)
+
+    const years = screen.getByRole("group", { name: "Películas y nota media por año" })
+    expect(years.querySelectorAll("button")).toHaveLength(8)
+    expect(screen.getByRole("button", { name: "2019: 1 película, nota media 2.0" })).toBeVisible()
+
+    fireEvent.change(screen.getByLabelText("Periodo"), { target: { value: "2026" } })
+
+    expect(screen.getByRole("group", { name: "Películas y nota media por mes" })).toBeVisible()
+    expect(screen.getByRole("button", { name: /^ene 2026/ })).toBeVisible()
   })
 })

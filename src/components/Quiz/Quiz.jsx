@@ -21,12 +21,7 @@ function QuizReview({ questions, answers }) {
         return (
           <li key={i}>
             {q.movie?.poster && (
-              <img
-                className="rd-quiz-review-poster"
-                src={q.movie.poster}
-                alt=""
-                loading="lazy"
-              />
+              <img className="rd-quiz-review-poster" src={q.movie.poster} alt="" loading="lazy" />
             )}
             <div className="rd-quiz-review-text">
               <div>{q.text(t)}</div>
@@ -38,7 +33,9 @@ function QuizReview({ questions, answers }) {
             <span className="rd-quiz-review-mark" aria-hidden="true">
               {right ? "✓" : "✕"}
             </span>
-            <span className="rd-sr-only">{right ? t.quiz.answeredRight : t.quiz.answeredWrong}</span>
+            <span className="rd-sr-only">
+              {right ? t.quiz.answeredRight : t.quiz.answeredWrong}
+            </span>
           </li>
         )
       })}
@@ -97,9 +94,7 @@ function QuizRound({ movies, username, onBack }) {
   if (questions.length === 0) {
     return (
       <section className="rd-page" aria-label={t.header.tabs.quiz}>
-        <div className="rd-page-notice">
-          {t.quiz.notEnough}
-        </div>
+        <div className="rd-page-notice">{t.quiz.notEnough}</div>
       </section>
     )
   }
@@ -129,36 +124,23 @@ function QuizRound({ movies, username, onBack }) {
 
         <div className="rd-quiz-card">
           <p className="rd-sr-only" role="status" aria-live="polite">
-            {showResult
-              ? t.quiz.completed(score, questions.length)
-              : feedback}
+            {showResult ? t.quiz.completed(score, questions.length) : feedback}
           </p>
           {showResult ? (
             <div className="rd-quiz-result">
-              <h2
-                ref={resultRef}
-                tabIndex={-1}
-                className="rd-quiz-result-title">
+              <h2 ref={resultRef} tabIndex={-1} className="rd-quiz-result-title">
                 {t.quiz.results}
               </h2>
               <div className="rd-quiz-score">
                 {t.quiz.score} <strong>{score}</strong> / {questions.length}
-                <div className="rd-quiz-message">
-                  {resultMessage(t, score, questions.length)}
-                </div>
+                <div className="rd-quiz-message">{resultMessage(t, score, questions.length)}</div>
               </div>
               <QuizReview questions={questions} answers={answers} />
               <div className="rd-quiz-actions">
-                <button
-                  onClick={restart}
-                  type="button"
-                  className="rd-btn-solid rd-quiz-btn">
+                <button onClick={restart} type="button" className="rd-btn-solid rd-quiz-btn">
                   {t.common.playAgain}
                 </button>
-                <button
-                  onClick={onBack}
-                  type="button"
-                  className="rd-btn-ghost rd-quiz-btn">
+                <button onClick={onBack} type="button" className="rd-btn-ghost rd-quiz-btn">
                   {t.common.backToProfile}
                 </button>
               </div>
@@ -166,9 +148,7 @@ function QuizRound({ movies, username, onBack }) {
           ) : (
             <div className="rd-quiz-body">
               {current.type === "poster" && current.movie?.poster && (
-                <div
-                  className="rd-quiz-poster"
-                  data-blurred={selected === null}>
+                <div className="rd-quiz-poster" data-blurred={selected === null}>
                   <PosterImage
                     src={current.movie.poster}
                     alt={t.quiz.posterAlt}
@@ -182,14 +162,12 @@ function QuizRound({ movies, username, onBack }) {
                 id="rd-quiz-question"
                 ref={questionRef}
                 tabIndex={-1}
-                className="rd-quiz-question">
+                className="rd-quiz-question"
+              >
                 {current.text(t)}
               </h2>
 
-              <div
-                role="group"
-                aria-labelledby="rd-quiz-question"
-                className="rd-quiz-options">
+              <div role="group" aria-labelledby="rd-quiz-question" className="rd-quiz-options">
                 {current.options.map((opt) => {
                   const state =
                     selected === null
@@ -199,8 +177,7 @@ function QuizRound({ movies, username, onBack }) {
                         : opt === selected
                           ? "wrong"
                           : undefined
-                  const mark =
-                    state === "correct" ? "✓ " : state === "wrong" ? "✕ " : ""
+                  const mark = state === "correct" ? "✓ " : state === "wrong" ? "✕ " : ""
 
                   return (
                     <button
@@ -209,7 +186,8 @@ function QuizRound({ movies, username, onBack }) {
                       onClick={() => handleAnswer(opt)}
                       type="button"
                       data-state={state}
-                      className="rd-quiz-option">
+                      className="rd-quiz-option"
+                    >
                       {mark}
                       {optionLabel(t, opt)}{" "}
                       {current.type === "rating" && opt !== UNRATED && (
@@ -228,10 +206,9 @@ function QuizRound({ movies, username, onBack }) {
                     ref={nextRef}
                     onClick={handleNext}
                     type="button"
-                    className="rd-btn-solid rd-quiz-btn">
-                    {currentQ < questions.length - 1
-                      ? t.common.next
-                      : t.common.seeResult}
+                    className="rd-btn-solid rd-quiz-btn"
+                  >
+                    {currentQ < questions.length - 1 ? t.common.next : t.common.seeResult}
                   </button>
                 </div>
               )}

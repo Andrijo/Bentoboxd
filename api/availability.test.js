@@ -1,18 +1,22 @@
-// @vitest-environment node
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { resolveAvailability } from "./_lib/availability.js"
 
 const json = (data, status = 200) => ({ ok: status < 400, status, json: async () => data })
 const NETFLIX = { provider_name: "Netflix", logo_path: "/n.png" }
-const details = { "watch/providers": { results: { MX: { flatrate: [NETFLIX] }, US: { flatrate: [] } } } }
+const details = {
+  "watch/providers": { results: { MX: { flatrate: [NETFLIX] }, US: { flatrate: [] } } },
+}
 
 /** `respond` recibe la URL de TMDB; devuelve las rutas pedidas. */
 function stubTmdb(respond) {
   const paths = []
-  vi.stubGlobal("fetch", vi.fn(async (url) => {
-    paths.push(url.pathname.slice(3))
-    return respond(url)
-  }))
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => {
+      paths.push(url.pathname.slice(3))
+      return respond(url)
+    }),
+  )
   return paths
 }
 
@@ -24,15 +28,20 @@ describe("resolveAvailability", () => {
       url.pathname.endsWith("/search/movie") ? json({ results: [{ id: 7 }] }) : json(details),
     )
 
-    const { status, body } = await resolveAvailability({ movies: [{ title: "Dune", year: "2021" }] }, "k")
+    const { status, body } = await resolveAvailability(
+      { movies: [{ title: "Dune", year: "2021" }] },
+      "k",
+    )
 
     expect(status).toBe(200)
-    expect(body.results).toEqual([{
-      status: "found",
-      platforms: [{ name: "Netflix", logo: "https://image.tmdb.org/t/p/w45/n.png" }],
-      titleEs: null,
-      tmdbId: 7,
-    }])
+    expect(body.results).toEqual([
+      {
+        status: "found",
+        platforms: [{ name: "Netflix", logo: "https://image.tmdb.org/t/p/w45/n.png" }],
+        titleEs: null,
+        tmdbId: 7,
+      },
+    ])
     expect(paths).toEqual(["search/movie", "movie/7"])
   })
 
@@ -51,7 +60,10 @@ describe("resolveAvailability", () => {
       return query ? json({ results: [{ id: 1 }] }) : json({}, 400)
     })
 
-    const { body } = await resolveAvailability({ movies: [{ title: "Rara" }, { title: "Kes" }] }, "k")
+    const { body } = await resolveAvailability(
+      { movies: [{ title: "Rara" }, { title: "Kes" }] },
+      "k",
+    )
 
     expect(body.results.map((r) => r.status)).toEqual(["missing", "failed"])
   })

@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import RatingHistogram from "./RatingHistogram.jsx"
 import StatTile from "./StatTile.jsx"
 import { computeProfileStats } from "../../utils/profileStats.js"
@@ -8,7 +7,7 @@ import { useMessages } from "../../i18n/index.js"
 
 export default function StatsSummary({ movies }) {
   const t = useMessages()
-  const stats = useMemo(() => computeProfileStats(movies), [movies])
+  const stats = computeProfileStats(movies)
   if (stats.total === 0) return null
 
   const from = formatWatchedDate(stats.firstWatched)
@@ -21,10 +20,15 @@ export default function StatsSummary({ movies }) {
       area="stats"
       title={t.summary.title}
       subtitle={`${formatMovieCount(stats.total)}${period ? ` · ${period}` : ""}`}
-      bodyStyle={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-      <div style={{
-        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px",
-      }}>
+      bodyStyle={{ display: "flex", flexDirection: "column", gap: "24px" }}
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+          gap: "12px",
+        }}
+      >
         <StatTile
           label={t.common.liked}
           value={stats.likedCount}

@@ -6,6 +6,11 @@ const MAX_RETRY_DELAY_MS = 5000
 /** Cubre la ventana de un minuto del límite de los proxies, para cargas largas. */
 export const RATE_LIMIT_WAIT_MS = 60_000
 
+/** Error con un `code` que los hooks traducen a un aviso. */
+export function codedError(message, code) {
+  return Object.assign(new Error(message), { code })
+}
+
 function createAbortError() {
   const error = new Error("Aborted")
   error.name = "AbortError"
@@ -18,12 +23,13 @@ function createTimeoutError() {
   return error
 }
 
-function sleep(ms, signal) {
+export function sleep(ms, signal) {
   if (signal?.aborted) {
     return Promise.reject(signal.reason || createAbortError())
   }
 
-  return new Promise((resolve, reject) => {
+  /** @type {Promise<void>} */
+  const pause = new Promise((resolve, reject) => {
     const id = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort)
       resolve()
@@ -36,6 +42,7 @@ function sleep(ms, signal) {
 
     signal?.addEventListener("abort", onAbort, { once: true })
   })
+  return pause
 }
 
 /**
@@ -44,10 +51,7 @@ function sleep(ms, signal) {
  */
 async function fetchWithTimeout(url, signal, timeout, init) {
   const controller = new AbortController()
-  const timeoutId = setTimeout(
-    () => controller.abort(createTimeoutError()),
-    timeout,
-  )
+  const timeoutId = setTimeout(() => controller.abort(createTimeoutError()), timeout)
 
   const onAbort = () => controller.abort(signal.reason || createAbortError())
   if (signal) {
@@ -70,6 +74,9 @@ function isRetryableStatus(status) {
 /**
  * Reintenta con backoff exponencial los errores transitorios (429, 5xx,
  * red). Un `Retry-After` se respeta hasta `maxRetryDelay`.
+ *
+ * @param {string | URL} url
+ * @param {import("../types.js").RequestOptions} [options]
  */
 export async function fetchWithRetry(
   url,
@@ -115,6 +122,24 @@ export async function fetchWithRetry(
   }
 }
 
+/**
+ * Reparte las peticiones de una carga larga para no topar con el límite del
+ * proxy. Devuelve una función que espera su turno.
+ * @param {number} perSecond
+ */
+export function createPacer(perSecond) {
+  const interval = 1000 / perSecond
+  let nextTurn = 0
+
+  /** @param {AbortSignal} [signal] */
+  return async function waitTurn(signal) {
+    const now = Date.now()
+    const turn = Math.max(now, nextTurn)
+    nextTurn = turn + interval
+    if (turn > now) await sleep(turn - now, signal)
+  }
+}
+
 /** Ejecuta `mapper` sobre `items` con un máximo de `limit` en paralelo. */
 export async function mapWithConcurrency(items, limit, mapper) {
   const results = new Array(items.length)
@@ -129,10 +154,7 @@ export async function mapWithConcurrency(items, limit, mapper) {
     }
   }
 
-  const workers = Array.from(
-    { length: Math.min(limit, items.length) },
-    () => worker(),
-  )
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker())
 
   await Promise.all(workers)
   return results

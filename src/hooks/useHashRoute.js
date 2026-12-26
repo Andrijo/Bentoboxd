@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 
 /** Páginas con hash propio; cualquier otro hash es el perfil. */
 const PAGES = ["watchlist", "quiz", "higher-lower"]
@@ -25,17 +25,13 @@ export function useHashRoute() {
     }
   }, [])
 
-  const navigate = useCallback((next) => {
+  const navigate = (next) => {
     if (next === readPage()) return
     const { pathname, search } = window.location
-    window.history.pushState(
-      null,
-      "",
-      next === "profile" ? pathname + search : `#${next}`,
-    )
+    window.history.pushState(null, "", next === "profile" ? pathname + search : `#${next}`)
     setPage(next)
     window.scrollTo(0, 0)
-  }, [])
+  }
 
   return [page, navigate]
 }

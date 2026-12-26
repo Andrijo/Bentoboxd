@@ -1,10 +1,15 @@
-import { fetchWithRetry, RATE_LIMIT_WAIT_MS } from "./http.js"
+import { codedError, fetchWithRetry, RATE_LIMIT_WAIT_MS } from "./http.js"
 
 const PAGE_TIMEOUT_MS = 10_000
 const AVAILABILITY_TIMEOUT_MS = 30_000
 const MAX_TITLE_LENGTH = 200
 
-/** Una página de la watchlist: `{ movies, total, lastPage }`. */
+/**
+ * Una página de la watchlist: `{ movies, total, lastPage }`.
+ * @param {string} username
+ * @param {number} page
+ * @param {{ signal?: AbortSignal }} [options]
+ */
 export async function fetchWatchlistPage(username, page, { signal } = {}) {
   const params = new URLSearchParams({ user: username, page: String(page) })
   const res = await fetchWithRetry(`/api/watchlist?${params}`, {
@@ -14,9 +19,10 @@ export async function fetchWatchlistPage(username, page, { signal } = {}) {
   })
 
   if (!res.ok) {
-    const error = new Error(`Watchlist: ${res.status}`)
-    if (res.status === 404) error.code = "WATCHLIST_NOT_FOUND"
-    throw error
+    throw codedError(
+      `Watchlist: ${res.status}`,
+      res.status === 404 ? "WATCHLIST_NOT_FOUND" : "WATCHLIST_UPSTREAM",
+    )
   }
 
   const data = await res.json()
@@ -48,9 +54,7 @@ async function requestAvailability(movies, signal) {
   })
 
   if (res.status === 401) {
-    const error = new Error("TMDB rechazó la API key")
-    error.code = "TMDB_AUTH"
-    throw error
+    throw codedError("TMDB rechazó la API key", "TMDB_AUTH")
   }
   if (!res.ok) throw new Error(`Disponibilidad: ${res.status}`)
   return (await res.json()).results
@@ -59,6 +63,9 @@ async function requestAvailability(movies, signal) {
 /**
  * Añade a cada película sus plataformas y un `status`: "found", "missing" (no
  * está en TMDB) o "failed" (vale la pena reintentar).
+ *
+ * @param {{ title: string, year: string | null, slug: string, tmdbId?: number }[]} movies
+ * @param {{ signal?: AbortSignal }} [options]
  */
 export async function fetchAvailability(movies, { signal } = {}) {
   if (movies.length === 0) return { movies: [], logos: {} }

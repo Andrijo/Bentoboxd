@@ -48,9 +48,7 @@ describe("seededRandom", () => {
 
   it("da órdenes distintos con semillas distintas", () => {
     const items = Array.from({ length: 20 }, (_, i) => i)
-    const orders = new Set(
-      [1, 2, 3, 4, 5].map((seed) => shuffle(items, seededRandom(seed)).join()),
-    )
+    const orders = new Set([1, 2, 3, 4, 5].map((seed) => shuffle(items, seededRandom(seed)).join()))
     expect(orders.size).toBe(5)
   })
 })

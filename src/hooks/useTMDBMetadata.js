@@ -1,18 +1,69 @@
-import { useState, useCallback, useEffect, useRef } from "react"
+import { useEffect, useReducer, useRef } from "react"
 import { fetchMetadataFromTMDB } from "../services/tmdb.js"
 import { useMessages } from "../i18n/index.js"
 
+const INITIAL_DATA = {
+  genres: {},
+  directors: {},
+  actors: {},
+  countries: {},
+  platforms: {},
+  photos: {},
+  coverage: null,
+  rawResults: null,
+}
+
+const INITIAL_STATE = {
+  data: INITIAL_DATA,
+  loading: false,
+  failed: false,
+  // `{ done, total }` de una carga larga a medias, en curso o en pausa.
+  progress: null,
+}
+
+const pickData = (metadata) =>
+  Object.fromEntries(
+    Object.keys(INITIAL_DATA).map((key) => [key, metadata[key] ?? INITIAL_DATA[key]]),
+  )
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "start":
+      // Los datos anteriores siguen hasta que lleguen los nuevos.
+      return {
+        data: { ...state.data, coverage: null },
+        loading: true,
+        failed: false,
+        progress: state.progress,
+      }
+    case "progress":
+      return { ...state, data: pickData(action.partial), progress: action.partial.progress }
+    case "pause":
+      return { ...state, loading: false }
+    case "success":
+      return { ...INITIAL_STATE, data: pickData(action.metadata) }
+    case "fail":
+      return { ...state, loading: false, failed: true, progress: null }
+    case "reset":
+      return INITIAL_STATE
+    default:
+      throw new Error(`Acción desconocida: ${action.type}`)
+  }
+}
+
+/** No lanza: un hook con try/finally queda fuera del React Compiler. */
+async function loadMetadata(movies, options) {
+  try {
+    return { metadata: await fetchMetadataFromTMDB(movies, options) }
+  } catch (error) {
+    if (error.name !== "AbortError") console.error(error)
+    return { metadata: null }
+  }
+}
+
 export function useTMDBMetadata() {
   const t = useMessages()
-  const [genres, setGenres] = useState({})
-  const [directors, setDirectors] = useState({})
-  const [actors, setActors] = useState({})
-  const [countries, setCountries] = useState({})
-  const [platforms, setPlatforms] = useState({})
-  const [photos, setPhotos] = useState({})
-  const [coverage, setCoverage] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [{ data, loading, failed, progress }, dispatch] = useReducer(reducer, INITIAL_STATE)
   const controllerRef = useRef(null)
 
   // Cancela la petición en curso al desmontar.
@@ -24,61 +75,43 @@ export function useTMDBMetadata() {
     [],
   )
 
-  const fetchMetadata = useCallback(async (movies) => {
+  const fetchMetadata = async (movies) => {
     if (!movies?.length) return null
 
     // Cancela una carga anterior antes de empezar la nueva.
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
+    dispatch({ type: "start" })
 
-    setLoading(true)
-    setFailed(false)
-    setCoverage(null)
+    const { metadata } = await loadMetadata(movies, {
+      signal: controller.signal,
+      onProgress: (partial) => {
+        if (controllerRef.current === controller) dispatch({ type: "progress", partial })
+      },
+    })
+    // Solo la petición vigente escribe en el estado.
+    if (controllerRef.current !== controller) return null
+    controllerRef.current = null
 
-    try {
-      const metadata = await fetchMetadataFromTMDB(movies, {
-        signal: controller.signal,
-      })
-      setGenres(metadata.genres)
-      setDirectors(metadata.directors)
-      setActors(metadata.actors)
-      setCountries(metadata.countries)
-      setPlatforms(metadata.platforms)
-      setPhotos(metadata.photos)
-      setCoverage(metadata.coverage)
-      return metadata
-    } catch (e) {
-      if (e.name === "AbortError") return null
-      console.error(e)
-      setFailed(true)
-      return null
-    } finally {
-      // Solo la petición vigente controla el estado de carga.
-      if (controllerRef.current === controller) {
-        controllerRef.current = null
-        setLoading(false)
-      }
-    }
-  }, [])
+    dispatch(metadata ? { type: "success", metadata } : { type: "fail" })
+    return metadata
+  }
 
-  const resetMetadata = useCallback(() => {
+  const stop = (type) => {
     controllerRef.current?.abort()
     controllerRef.current = null
-    setGenres({})
-    setDirectors({})
-    setActors({})
-    setCountries({})
-    setPlatforms({})
-    setPhotos({})
-    setCoverage(null)
-    setFailed(false)
-    setLoading(false)
-  }, [])
+    dispatch({ type })
+  }
 
   return {
-    genres, directors, actors, countries, platforms, photos, coverage,
-    loading, error: failed ? t.tmdbError : null, fetchMetadata, resetMetadata,
-    setGenres, setDirectors, setActors, setCountries, setPlatforms,
+    ...data,
+    loading,
+    progress,
+    error: failed ? t.tmdbError : null,
+    fetchMetadata,
+    /** Detiene la carga y conserva lo que ya llegó; `fetchMetadata` la retoma. */
+    pauseMetadata: () => stop("pause"),
+    resetMetadata: () => stop("reset"),
   }
 }

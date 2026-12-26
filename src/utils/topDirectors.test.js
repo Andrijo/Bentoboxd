@@ -3,7 +3,10 @@ import { topDirectors } from "./topDirectors.js"
 
 describe("topDirectors", () => {
   it("ordena de mayor a menor y deja fuera a quienes tienen una película", () => {
-    expect(topDirectors({ Ana: 2, Luis: 1, Eva: 4 })).toEqual([["Eva", 4], ["Ana", 2]])
+    expect(topDirectors({ Ana: 2, Luis: 1, Eva: 4 })).toEqual([
+      ["Eva", 4],
+      ["Ana", 2],
+    ])
   })
 
   it("se limita a 5", () => {

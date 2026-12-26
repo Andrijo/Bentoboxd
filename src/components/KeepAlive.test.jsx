@@ -10,20 +10,40 @@ function Counter() {
 
 describe("KeepAlive", () => {
   it("no monta nada antes de la primera visita", () => {
-    render(<KeepAlive active={false}><Counter /></KeepAlive>)
+    render(
+      <KeepAlive active={false}>
+        <Counter />
+      </KeepAlive>,
+    )
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
   it("conserva el estado al ocultarse y volver", () => {
-    const { rerender, container } = render(<KeepAlive active={false}><Counter /></KeepAlive>)
+    const { rerender, container } = render(
+      <KeepAlive active={false}>
+        <Counter />
+      </KeepAlive>,
+    )
 
-    rerender(<KeepAlive active><Counter /></KeepAlive>)
+    rerender(
+      <KeepAlive active>
+        <Counter />
+      </KeepAlive>,
+    )
     fireEvent.click(screen.getByRole("button"))
 
-    rerender(<KeepAlive active={false}><Counter /></KeepAlive>)
+    rerender(
+      <KeepAlive active={false}>
+        <Counter />
+      </KeepAlive>,
+    )
     expect(container.firstChild).toHaveAttribute("hidden")
 
-    rerender(<KeepAlive active><Counter /></KeepAlive>)
+    rerender(
+      <KeepAlive active>
+        <Counter />
+      </KeepAlive>,
+    )
     expect(screen.getByRole("button")).toHaveTextContent("Cuenta 1")
   })
 })

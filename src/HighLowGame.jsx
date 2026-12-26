@@ -20,16 +20,14 @@ function cardMetric({ highLow }, category, movie, rival, revealed) {
   }
   if (!revealed) return { value: null, unit: null, size: VALUE_SIZE }
   return {
-    value:
-      movie.metrics.popularity > rival.metrics.popularity ? highLow.more : highLow.less,
+    value: movie.metrics.popularity > rival.metrics.popularity ? highLow.more : highLow.less,
     unit: highLow.popular,
     size: WORD_SIZE,
   }
 }
 
 function revealMessage({ highLow }, category, movieA, movieB) {
-  if (category !== "popularity")
-    return `${movieB.title}: ${movieB.metrics[category]}`
+  if (category !== "popularity") return `${movieB.title}: ${movieB.metrics[category]}`
   const verdict =
     movieB.metrics.popularity > movieA.metrics.popularity ? highLow.more : highLow.less
   return highLow.popularityReveal(movieB.title, verdict.toLowerCase(), movieA.title)
@@ -133,8 +131,9 @@ function GuessControls({ disabled, onGuess }) {
         type="button"
         disabled={disabled}
         aria-label={t.highLow.higherLabel}
-        title="Higher (↑)"
-        className="rd-hlg-arrow rd-hlg-arrow-up">
+        title={`${t.highLow.higherLabel} (↑)`}
+        className="rd-hlg-arrow rd-hlg-arrow-up"
+      >
         <svg viewBox="0 0 60 50.51" aria-hidden="true">
           <path d={ARROW_PATH} />
         </svg>
@@ -144,22 +143,11 @@ function GuessControls({ disabled, onGuess }) {
         <svg viewBox="0 0 100 100">
           <mask id="rd-hlg-vs-mask">
             <rect width="100" height="100" fill="#fff" />
-            <text
-              x="50"
-              y="50"
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill="#000">
+            <text x="50" y="50" textAnchor="middle" dominantBaseline="central" fill="#000">
               VS
             </text>
           </mask>
-          <circle
-            cx="50"
-            cy="50"
-            r="50"
-            fill="#333333"
-            mask="url(#rd-hlg-vs-mask)"
-          />
+          <circle cx="50" cy="50" r="50" fill="#333333" mask="url(#rd-hlg-vs-mask)" />
         </svg>
       </div>
 
@@ -168,8 +156,9 @@ function GuessControls({ disabled, onGuess }) {
         type="button"
         disabled={disabled}
         aria-label={t.highLow.lowerLabel}
-        title="Lower (↓)"
-        className="rd-hlg-arrow rd-hlg-arrow-down">
+        title={`${t.highLow.lowerLabel} (↓)`}
+        className="rd-hlg-arrow rd-hlg-arrow-down"
+      >
         <svg viewBox="0 0 60 50.51" aria-hidden="true">
           <path d={ARROW_PATH} />
         </svg>
@@ -190,13 +179,15 @@ function GameHeader({ category, streak, username, onCategoryChange }) {
         gap: "15px",
         paddingBottom: "20px",
         borderBottom: "1px solid rgb(var(--fg-rgb) / 0.06)",
-      }}>
+      }}
+    >
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-        }}>
+        }}
+      >
         <div style={{ flex: 1, minWidth: 0, paddingRight: "20px" }}>
           <h2
             style={{
@@ -208,7 +199,8 @@ function GameHeader({ category, streak, username, onCategoryChange }) {
               color: "var(--c-text-bright)",
               marginBottom: "8px",
               marginTop: "-34px",
-            }}>
+            }}
+          >
             {t.highLow.title}
           </h2>
           <p className="rd-game-profile" style={{ marginBottom: "8px" }}>
@@ -219,14 +211,16 @@ function GameHeader({ category, streak, username, onCategoryChange }) {
               fontSize: "var(--fs-xs)",
               color: "var(--c-text-muted)",
               letterSpacing: "0.5px",
-            }}>
+            }}
+          >
             {desc}
             <br />
             <span
               style={{
                 color: "var(--c-text)",
                 transition: "color 0.3s",
-              }}>
+              }}
+            >
               {sub}
             </span>
           </div>
@@ -241,7 +235,8 @@ function GameHeader({ category, streak, username, onCategoryChange }) {
             whiteSpace: "nowrap",
             flexShrink: 0,
             textAlign: "right",
-          }}>
+          }}
+        >
           {t.highLow.streak(streak)}
         </div>
       </div>
@@ -256,9 +251,7 @@ function GameHeader({ category, streak, username, onCategoryChange }) {
       </div>
 
       {/* Oculto y no ausente: así la página no salta con la primera racha. */}
-      <p
-        className="rd-hlg-note"
-        style={{ visibility: streak > 0 ? "visible" : "hidden" }}>
+      <p className="rd-hlg-note" style={{ visibility: streak > 0 ? "visible" : "hidden" }}>
         {t.highLow.streakResetNote}
       </p>
     </div>
@@ -282,7 +275,8 @@ function GameOver({ streak, won, onRestart, onBack }) {
           color: "var(--c-text-bright)",
           fontFamily: "var(--font-display)",
           marginBottom: "12px",
-        }}>
+        }}
+      >
         {won ? t.highLow.allCorrect : t.highLow.gameOver}
       </h2>
       <p className="rd-hlg-final">{t.highLow.finalStreak(streak)}</p>
@@ -291,13 +285,11 @@ function GameOver({ streak, won, onRestart, onBack }) {
           ref={restartRef}
           onClick={onRestart}
           type="button"
-          className="rd-btn-solid rd-hlg-btn">
+          className="rd-btn-solid rd-hlg-btn"
+        >
           {t.common.playAgain}
         </button>
-        <button
-          onClick={onBack}
-          type="button"
-          className="rd-btn-ghost rd-hlg-btn">
+        <button onClick={onBack} type="button" className="rd-btn-ghost rd-hlg-btn">
           {t.common.backToProfile}
         </button>
       </div>
@@ -339,20 +331,15 @@ function GamePlayArea({
         alignItems: "center",
         gap: "clamp(12px, 4vw, 40px)",
         padding: "20px 0",
-      }}>
+      }}
+    >
       {gameOver ? (
         <GameOver streak={streak} won={won} onRestart={onRestart} onBack={onBack} />
       ) : (
         <>
           <div style={{ textAlign: "center" }}>
             <div style={cardStyle}>
-              <img
-                src={movieA.poster}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                style={imgStyle}
-              />
+              <img src={movieA.poster} alt="" loading="lazy" decoding="async" style={imgStyle} />
               <div style={darkOverlayStyle} />
 
               <div style={labelStyle}>
@@ -360,12 +347,11 @@ function GamePlayArea({
                   style={{
                     fontSize: metricA.size,
                     lineHeight: 1,
-                  }}>
+                  }}
+                >
                   {metricA.value}
                 </div>
-                <div style={{ fontSize: "var(--fs-sm)", opacity: 0.9 }}>
-                  {metricA.unit}
-                </div>
+                <div style={{ fontSize: "var(--fs-sm)", opacity: 0.9 }}>{metricA.unit}</div>
               </div>
             </div>
             <div style={titleStyle} title={movieA.title}>
@@ -384,9 +370,7 @@ function GamePlayArea({
                 decoding="async"
                 style={{
                   ...imgStyle,
-                  filter: feedback
-                    ? "blur(3px) brightness(0.4)"
-                    : "brightness(1)",
+                  filter: feedback ? "blur(3px) brightness(0.4)" : "brightness(1)",
                 }}
               />
               <div style={darkOverlayStyle} />
@@ -396,7 +380,8 @@ function GamePlayArea({
                   style={{
                     fontSize: metricB.size,
                     lineHeight: 1,
-                  }}>
+                  }}
+                >
                   {feedback ? (
                     metricB.value
                   ) : (
@@ -406,9 +391,7 @@ function GamePlayArea({
                     </>
                   )}
                 </div>
-                <div style={{ fontSize: "var(--fs-sm)", opacity: 0.9 }}>
-                  {metricB.unit}
-                </div>
+                <div style={{ fontSize: "var(--fs-sm)", opacity: 0.9 }}>{metricB.unit}</div>
               </div>
 
               {feedback && (
@@ -422,7 +405,8 @@ function GamePlayArea({
                     justifyContent: "center",
                     fontSize: "clamp(3rem, 13vw, 4.5rem)",
                     color: "#f6f4ee",
-                  }}>
+                  }}
+                >
                   {feedback === "correct" ? "✓" : "✕"}
                 </div>
               )}
@@ -438,10 +422,9 @@ function GamePlayArea({
                 ref={nextRef}
                 onClick={onNext}
                 type="button"
-                className="rd-btn-solid rd-hlg-btn">
-                {feedback === "correct" && hasNextCard
-                  ? t.common.next
-                  : t.common.seeResult}
+                className="rd-btn-solid rd-hlg-btn"
+              >
+                {feedback === "correct" && hasNextCard ? t.common.next : t.common.seeResult}
               </button>
             ) : (
               <p className="rd-hlg-shortcuts">{t.highLow.shortcuts}</p>
@@ -467,26 +450,17 @@ export default function HighLowGame({ movies, username, loading, active = true, 
   const movieA = gameDeck[state.currentIndex]
   const movieB = gameDeck[state.currentIndex + 1]
   const hasNextCard = state.currentIndex + 2 < gameDeck.length
-  const reveal =
-    state.feedback && movieB ? revealMessage(t, category, movieA, movieB) : ""
+  const reveal = state.feedback && movieB ? revealMessage(t, category, movieA, movieB) : ""
 
   const handleNext = () => {
     const correct = state.feedback === "correct"
-    dispatch(
-      correct && hasNextCard
-        ? { type: "NEXT_CARD" }
-        : { type: "GAME_OVER", won: correct },
-    )
+    dispatch(correct && hasNextCard ? { type: "NEXT_CARD" } : { type: "GAME_OVER", won: correct })
   }
 
   const handleGuess = (guess) => {
     if (state.feedback || state.gameOver) return
 
-    const isCorrect = isCorrectGuess(
-      guess,
-      movieA.metrics[category],
-      movieB.metrics[category],
-    )
+    const isCorrect = isCorrectGuess(guess, movieA.metrics[category], movieB.metrics[category])
 
     dispatch({ type: isCorrect ? "CORRECT" : "WRONG" })
   }
@@ -497,8 +471,7 @@ export default function HighLowGame({ movies, username, loading, active = true, 
 
   // Atajos: ↑ higher, ↓ lower. Sin pregunta abierta, las flechas hacen scroll.
   useEffect(() => {
-    if (!active || !movieA || !movieB || state.feedback || state.gameOver)
-      return
+    if (!active || !movieA || !movieB || state.feedback || state.gameOver) return
     const onKey = (e) => {
       if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return
       // No secuestrar las flechas dentro de campos de texto.
@@ -511,9 +484,7 @@ export default function HighLowGame({ movies, username, loading, active = true, 
   })
 
   // Las métricas vienen de TMDB; sin ellas no hay con qué comparar.
-  const notice = loading
-    ? t.common.loadingMovieData
-    : t.highLow.notEnough
+  const notice = loading ? t.common.loadingMovieData : t.highLow.notEnough
 
   return (
     <section className="rd-page rd-hlg" aria-label={t.highLow.label}>

@@ -45,11 +45,14 @@ export function formatPercent(count, total) {
   return `${total ? Math.round((count / total) * 100) : 0}%`
 }
 
-const watchedDateFormat = perLanguage((locale) => new Intl.DateTimeFormat(locale, {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-}))
+const watchedDateFormat = perLanguage(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+)
 
 /** "2024-05-12" → "12 may 2024". Se arma en hora local para no correr el día. */
 export function formatWatchedDate(isoDate) {
@@ -59,9 +62,12 @@ export function formatWatchedDate(isoDate) {
   return watchedDateFormat().format(new Date(y, m - 1, d))
 }
 
-/** "Últimas 50 entradas · 3 mar 2026 – 12 may 2026". Sin fechas, solo la cantidad. */
-export function formatFeedScope({ total, firstWatched, lastWatched }) {
-  const entries = getMessages().overview.feedScope(total)
+/**
+ * "Últimas 50 entradas · 3 mar 2026 – 12 may 2026". Sin fechas, solo la cantidad.
+ * `scope`: "feed", "accumulated" o "export" (ver useLetterboxdFeed).
+ */
+export function formatFeedScope({ total, firstWatched, lastWatched }, scope = "feed") {
+  const entries = getMessages().overview.scopes[scope](total)
   const first = formatWatchedDate(firstWatched)
   const last = formatWatchedDate(lastWatched)
   if (!first || !last) return entries
@@ -73,8 +79,9 @@ const monthDate = (key) => {
   return new Date(y, m - 1, 1)
 }
 const monthFormat = perLanguage((locale) => new Intl.DateTimeFormat(locale, { month: "short" }))
-const monthYearFormat = perLanguage((locale) =>
-  new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }))
+const monthYearFormat = perLanguage(
+  (locale) => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }),
+)
 
 /** "2026-03" → "mar". */
 export function formatMonth(key) {

@@ -18,27 +18,30 @@ Nace como un experimento personal para explorar visualización de datos, integra
 
 ## Características
 
-- **Feed RSS de Letterboxd** — Ingresa un nombre de usuario o URL y obtén sus últimas 50 películas vistas (las listas del feed se ignoran). Las vistas muestran las 20 más recientes y «Ver todas» abre las 50 con filtros por me gusta, nota y año; las estadísticas y los juegos siempre usan las 50. Letterboxd no publica más en el feed, así que las cifras no cubren el historial completo
-- **3 modos de visualización:**
+- **Feed RSS de Letterboxd** — Ingresa un usuario, la URL de su perfil o un enlace corto `boxd.it` y obtén sus últimas 50 películas vistas (las listas del feed se ignoran). Las entradas se acumulan en el navegador entre visitas y se pueden borrar
+- **Historial completo** — Suelta el ZIP del export de Letterboxd (*Settings → Data*), sin descomprimirlo, o un `diary.csv`/`watched.csv` suelto. Se lee en el navegador y los datos de TMDB llegan de forma progresiva, con avance y opción de detener y continuar
+- **2 vistas de películas**, con «Ver todas» por partes y filtros por me gusta, nota, estreno y año en que se vio:
   - **Bento** — Cuadrícula dinámica sin huecos con tarjetas 1x1, 2x1, 1x2 y 2x2 (en móvil, 3 columnas sin 1x2)
   - **Línea de tiempo** — Lista cronológica con pósters, calificaciones y fechas
-  - **Terminal** — Listado estilo terminal retro
 - **Datos clave del perfil** — Una frase generada con su ritmo, género principal y notas, seguida de promedio, tiempo viendo, comparación con el público (TMDB) y películas por semana
 - **Paneles de análisis** (con un índice fijo para saltar entre ellos):
   - **Resumen** — Me gusta, vistas otra vez, día más activo, década más vista y distribución de calificaciones
-  - **Evolución mensual** — Películas y nota media por mes, según la fecha en que se vio cada una
+  - **Evolución** — Películas y nota media por mes, o por año si el historial pasa de 18 meses
+  - **Historial** — Racha más larga, primera película, reseñas, mejor calificadas y etiquetas (con export o entradas acumuladas)
   - **Opiniones impopulares** — Las películas con mayor diferencia frente al público (TMDB), a favor y en contra, con «Cómo se calcula»
   - **Mejor calificados** — Géneros y directores con el mejor promedio de calificaciones del perfil (mínimo 2 películas)
-  - **Géneros** — 4 tipos de gráfico (Dona, Barras, Matriz, Medidores)
-  - **Directores** — Quienes tienen al menos 2 películas, en vista de lista con foto u holograma
+  - **Géneros** — Dona o barras
+  - **Directores** — Quienes tienen al menos 2 películas, con foto
   - **Reparto** — Cuadrícula con fotos
-  - **Países de producción** — Lista o sectores con banderas
+  - **Países de producción** — Lista con banderas
   - **Plataformas de streaming** — Disponibilidad en México (datos de JustWatch)
 - **Watchlist** (`#watchlist`) — Todas las películas de la watchlist pública y en qué plataformas por suscripción están en México, con filtros por plataforma y un enlace para buscar en Netflix las que están ahí. Se carga al abrir la pestaña y muestra los resultados conforme llegan
+- **Se van pronto de Netflix** — En la watchlist, qué películas dejan Netflix México en los próximos 31 días y hasta cuándo están. Opcional: necesita `STREAMING_AVAILABILITY_API_KEY`
 - **Explorar los datos** — Al pulsar un género, director, actor, país o plataforma se despliegan sus películas, enlazadas a Letterboxd
 - **Juegos** (páginas propias, enlazables y compatibles con el botón atrás):
-  - **Higher or Lower** (`#higher-lower`) — Adivina si la siguiente película tiene mayor/menor rating, popularidad o año (en popularidad solo se muestra cuál gana)
+  - **Mayor o menor** (`#higher-lower`) — Adivina si la siguiente película tiene mayor/menor rating, popularidad o año (en popularidad solo se muestra cuál gana)
   - **Quiz** (`#quiz`) — 5 preguntas sobre calificación, año de estreno, dirección o póster
+- **PWA** — Se instala como aplicación y abre sin conexión. El historial importado también se puede ver así, con los datos ya cargados
 - **Skeleton loading** mientras cargan el feed y los metadatos de TMDB
 - **Tema claro y oscuro** — Botón de cambio en la cabecera; respeta `prefers-color-scheme` en la primera visita y recuerda tu elección en localStorage (sin parpadeo al cargar)
 - **Español e inglés** — Selector ES/EN en la cabecera; usa el idioma del navegador en la primera visita, recuerda tu elección en localStorage y muestra los títulos en español cuando TMDB los tiene
@@ -46,18 +49,18 @@ Nace como un experimento personal para explorar visualización de datos, integra
 - **Diseño responsive** con layout adaptado a móvil
 - **Accesibilidad** — Etiquetas ARIA, anuncios en vivo para los juegos y enlaces externos señalados para lectores de pantalla
 - **Enlaces compartibles** — El perfil va en la URL (`?user=<usuario>`, combinable con `#quiz` o `#higher-lower`): se puede compartir con «Copiar enlace», recargar y navegar con atrás/adelante entre perfiles
-- **Persistencia** — Últimos 3 perfiles guardados en localStorage, disponibles también desde la búsqueda, y el streaming de la watchlist durante 24 horas
+- **Persistencia** — Últimos 3 perfiles y las vistas elegidas en localStorage, disponibles también desde la búsqueda, y el streaming de la watchlist durante 24 horas
 
 ## Stack
 
 | Tecnología           | Versión                 |
 | -------------------- | ----------------------- |
 | React                | 19                      |
-| Vite                 | 7                       |
+| Vite                 | 8                       |
 | ESLint (flat config) | 9                       |
 | CSS                  | Vanilla + design tokens |
 | Tipografías          | Milker, DM Sans (autoalojadas) |
-| Tests                | Vitest 3 + Testing Library |
+| Tests                | Vitest 5 + Testing Library |
 | APIs                 | Letterboxd RSS, TMDB v3 |
 
 ## Requisitos
@@ -87,6 +90,8 @@ La key de TMDB **nunca llega al navegador**: el cliente llama a `/api/tmdb/...` 
 
 Obtén una API key gratuita en [themoviedb.org](https://www.themoviedb.org/settings/api).
 
+Para «Se van pronto de Netflix», añade `STREAMING_AVAILABILITY_API_KEY` con una key gratuita de [Streaming Availability API](https://www.movieofthenight.com/about/api). También se queda en el servidor; sin ella, la sección no aparece.
+
 ## Uso
 
 ```bash
@@ -94,23 +99,27 @@ npm run dev        # Servidor de desarrollo → http://localhost:5173
 npm run build      # Build de producción → dist/
 npm run preview    # Previsualizar build
 npm run lint       # Ejecutar ESLint
+npm run format     # Dar formato con Prettier
+npm run typecheck  # Revisar tipos JSDoc (utils, services y api)
 npm run test       # Ejecutar tests (Vitest, modo watch)
-npm run test:run   # Ejecutar tests una vez (CI)
+npm run test:run   # Ejecutar tests una vez
+npm run test:coverage # Tests con umbrales de cobertura (CI)
 ```
 
-Los tests usan Vitest + Testing Library (jsdom) y viven junto al código que prueban (`*.test.js`/`*.test.jsx`).
+Los tests usan Vitest + Testing Library: jsdom para componentes y Node para la lógica pura (`NODE_TESTS` en `vitest.config.js`), y viven junto al código que prueban (`*.test.js`/`*.test.jsx`).
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) ejecuta `lint`, `test:run` y `build` con Node 22 en cada push a `main` y en cada pull request.
+GitHub Actions (`.github/workflows/ci.yml`) ejecuta `lint`, `format:check`, `typecheck`, `test:coverage` y `build` con Node 22 en cada push a `main` y en cada pull request.
 
 ## Despliegue (Vercel)
 
-El RSS de Letterboxd **no permite CORS** y la key de TMDB no debe ir en el bundle, así que en producción la app usa cuatro funciones serverless listas para Vercel: `api/rss.js`, `api/watchlist.js`, `api/availability.js` y `api/tmdb.js` (enrutada por `vercel.json`).
+El RSS de Letterboxd **no permite CORS** y la key de TMDB no debe ir en el bundle, así que en producción la app usa funciones serverless listas para Vercel: `api/rss.js`, `api/resolve.js`, `api/watchlist.js`, `api/availability.js`, `api/leaving.js` y `api/tmdb.js` (enrutada por `vercel.json`).
 
 1. Importa el repositorio en Vercel (detecta Vite automáticamente).
 2. En **Settings → Environment Variables** define:
    - `TMDB_API_KEY` — tu key de TMDB. Si antes usabas `VITE_TMDB_API_KEY`, bórrala: ya no se usa y el prefijo `VITE_` la expondría.
+   - `STREAMING_AVAILABILITY_API_KEY` — **opcional**: películas que se van pronto de Netflix.
    - `VITE_RSS_PROXY_URL` — **opcional**: en producción se usa `/api/rss` por defecto. Solo cámbialo si usas otro proxy.
 3. Deploy. La app llamará a `/api/rss?user=<usuario>` y a `/api/tmdb/...`.
 
@@ -125,9 +134,20 @@ En local solo necesitas `TMDB_API_KEY` en `.env`: `npm run dev` usa los proxies 
 ### Seguridad
 
 - **Cabeceras** (`vercel.json`): CSP estricta (solo scripts propios; imágenes de Letterboxd, TMDB y flagcdn), `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy` y `Permissions-Policy`. El script que aplica el tema vive en `public/theme-init.js` para no necesitar `'unsafe-inline'`.
-- **API** (`api/*`): las respuestas llevan `Content-Security-Policy: default-src 'none'; sandbox` y un límite de peticiones por IP (20/min en el RSS, 120/min en la watchlist, 60 lotes/min en su disponibilidad, 240/min en TMDB). El límite es en memoria por instancia: para algo estricto, añade una regla de rate limit en el firewall de Vercel.
+- **API** (`api/*`): las respuestas llevan `Content-Security-Policy: default-src 'none'; sandbox` y un límite de peticiones por IP (20/min en el RSS, 120/min en la watchlist, 60 lotes/min en su disponibilidad, 20/min en enlaces cortos, 10/min en lo que se va de Netflix, 1500/min en TMDB para que quepa un historial importado). El límite es en memoria por instancia: para algo estricto, añade una regla de rate limit en el firewall de Vercel.
 - **CORS**: `/api/rss` solo responde al mismo origen. Si sirves el frontend desde otro dominio, define `RSS_ALLOWED_ORIGIN` con ese origen.
 - Si mueves algún proxy a otro dominio (`VITE_RSS_PROXY_URL` o `VITE_TMDB_PROXY_URL` absolutos), añádelo a `connect-src` en la CSP de `vercel.json`.
+
+### Privacidad
+
+- El export de Letterboxd se lee en el navegador y no se sube. A TMDB solo se le consultan, a través del proxy, los títulos y años.
+- En IndexedDB quedan el historial importado, las entradas acumuladas de cada feed y los datos de TMDB. «Olvidar datos importados» borra el historial y los datos de TMDB; «Borrar lo acumulado», las entradas de ese perfil.
+- El service worker solo guarda los archivos de la app, nunca respuestas de las API.
+
+## Decisiones de diseño
+
+- **Menos vistas** — Se retiraron la vista Terminal, los gráficos de matriz y medidores, el holograma de directores y los sectores de países: repetían los mismos datos con peor lectura.
+- **Orden del perfil** — Resumen, evolución y géneros van antes de las películas; el índice sigue el orden de la página.
 
 ## Estructura
 
@@ -137,16 +157,24 @@ api/
 ├── tmdb.js                  # Proxy serverless de TMDB (Vercel)
 ├── availability.js          # Streaming de un lote de películas (Vercel)
 ├── watchlist.js             # Watchlist pública en JSON, por páginas (Vercel)
+├── resolve.js               # Usuario de un enlace boxd.it (Vercel)
+├── leaving.js               # Lo que se va de Netflix (Vercel)
 └── _lib/
     ├── apiHeaders.js        # Cabeceras de seguridad y respuesta 429
     ├── rateLimit.js         # Límite de peticiones por IP
     ├── availability.js      # Consulta un lote en TMDB (prod y dev)
+    ├── leaving.js           # Consulta Streaming Availability API (prod y dev)
+    ├── shortLink.js         # Resuelve boxd.it (prod y dev)
     ├── tmdbUpstream.js      # Rutas permitidas de TMDB (prod y dev)
     └── watchlistPage.js     # Lee una página de la watchlist (prod y dev)
 
+pwa/
+├── sw.js                    # Plantilla del service worker
+└── serviceWorkerPlugin.js   # Lo genera en cada build
+
 src/
 ├── App.jsx                  # Componente principal
-├── HighLowGame.jsx          # Página Higher or Lower (#higher-lower)
+├── HighLowGame.jsx          # Página Mayor o menor (#higher-lower)
 ├── main.jsx                 # Punto de entrada
 ├── index.css                # Estilos globales
 ├── components/              # Componentes React
@@ -155,10 +183,14 @@ src/
 │   ├── SearchSection.jsx    # Búsqueda de usuario
 │   ├── RecentProfiles.jsx   # Perfiles recientes
 │   ├── EmptyLanding.jsx     # Pantalla inicial sin perfil
+│   ├── ImportHistory.jsx    # Importar el export de Letterboxd
+│   ├── LoadProgress.jsx     # Avance de una carga larga
+│   ├── HistoryPanel.jsx     # Datos de historiales largos
+│   ├── GamesCta.jsx         # Accesos a los juegos
 │   ├── ProfileOverview.jsx  # Titular, datos clave y «Copiar enlace»
 │   ├── SectionNav.jsx       # Índice fijo de secciones
 │   ├── Panel/               # Panel y SegmentedControl compartidos
-│   ├── MovieViews.jsx       # Bento / Línea de tiempo / Terminal
+│   ├── MovieViews.jsx       # Bento / Línea de tiempo
 │   ├── MovieFilters.jsx     # Filtros de «Ver todas»
 │   ├── MovieDrilldown.jsx   # Películas de un género, persona, país o plataforma
 │   ├── DataPanels.jsx       # Contenedor de paneles de análisis
@@ -172,7 +204,7 @@ src/
 │   ├── ErrorNotice.jsx      # Aviso de error con reintento
 │   ├── BentoGrid/           # Cuadrícula bento
 │   ├── StatsSummary/        # Resumen e histograma de calificaciones
-│   ├── MonthlyPanel/        # Evolución mensual
+│   ├── MonthlyPanel/        # Evolución por mes o año
 │   ├── GenrePanel/          # Gráficos de géneros
 │   ├── DirectorsPanel/      # Paneles de directores
 │   ├── ActorsPanel/         # Paneles de actores
@@ -186,13 +218,23 @@ src/
 │   ├── useLetterboxdFeed.js # Fetch y parse de RSS
 │   ├── useTMDBMetadata.js   # Fetch de metadatos TMDB
 │   ├── useWatchlist.js      # Watchlist con sus plataformas
+│   ├── useLeavingSoon.js    # Lo que se va de Netflix
+│   ├── useActiveSection.js  # Sección que se está leyendo
+│   ├── usePreference.js     # Vistas elegidas, en localStorage
 │   ├── useHashRoute.js      # Páginas por hash (#watchlist, #quiz, #higher-lower)
 │   ├── useGridColumns.js    # Columnas según el ancho disponible
 │   ├── useTheme.js          # Tema claro/oscuro con persistencia
 │   └── useOverscrollColor.js # Color del rebote de overscroll
 ├── services/                # Servicios API
 │   ├── http.js              # Reintentos y concurrencia compartidos
-│   ├── letterboxd.js        # Parseo de RSS
+│   ├── letterboxd.js        # Usuarios, enlaces y contenido del feed
+│   ├── letterboxdFeed.js    # Carga y parseo del RSS
+│   ├── letterboxdExport.js  # Lectura del export (ZIP o CSV)
+│   ├── localStore.js        # Almacén sobre IndexedDB
+│   ├── metadataStore.js     # Datos de TMDB guardados
+│   ├── feedHistory.js       # Entradas acumuladas del feed
+│   ├── importStore.js       # Historial importado
+│   ├── leaving.js           # Cliente de lo que se va de Netflix
 │   ├── watchlist.js         # Cliente de la watchlist
 │   └── tmdb.js              # Cliente TMDB
 ├── constants/               # Constantes y mapeos

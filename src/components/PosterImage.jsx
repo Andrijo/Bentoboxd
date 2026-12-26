@@ -26,9 +26,7 @@ export default function PosterImage({ src, alt, style }) {
         style={{
           ...style,
           opacity: loaded ? 1 : 0,
-          transition: [style?.transition, "opacity 0.4s ease"]
-            .filter(Boolean)
-            .join(", "),
+          transition: [style?.transition, "opacity 0.4s ease"].filter(Boolean).join(", "),
         }}
       />
     </>

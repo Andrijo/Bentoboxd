@@ -6,7 +6,7 @@ const MAX_ID_AGE_MS = 90 * DAY_MS
 
 function read(now) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")
     const films = Object.entries(saved?.films || {}).filter(
       ([, film]) => now - film.savedAt < MAX_ID_AGE_MS,
     )

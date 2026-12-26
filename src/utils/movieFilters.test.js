@@ -39,6 +39,7 @@ describe("filterOptions", () => {
         { value: "unrated", label: "Sin calificar" },
       ],
       years: ["2021", "1999"],
+      watchedYears: [],
     })
   })
 

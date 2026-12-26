@@ -77,8 +77,9 @@ describe("generateBentoLayout", () => {
     expect(generateBentoLayout(5, 0)).toEqual({ columns: 5, rows: 0, sizes: [] })
   })
 
-  it("cubre la cuadrícula por completo (sin huecos ni solapes) para muchos tamaños", () => {
-    for (let columns = 2; columns <= 9; columns++) {
+  it.each([2, 3, 4, 5, 6, 7, 8, 9])(
+    "cubre la cuadrícula por completo (sin huecos ni solapes) con %i columnas",
+    (columns) => {
       for (let count = 1; count <= 20; count++) {
         for (let attempt = 0; attempt < 4; attempt++) {
           const layout = generateBentoLayout(columns, count)
@@ -91,8 +92,8 @@ describe("generateBentoLayout", () => {
           expect(tilesCompletely(layout)).toBe(true)
         }
       }
-    }
-  })
+    },
+  )
 
   it("produce una mezcla de tamaños en una cuadrícula típica", () => {
     const layout = generateBentoLayout(6, 20)
@@ -126,7 +127,7 @@ describe("generateBentoLayout", () => {
     }
   })
 
-  it("en móvil (compact) cubre sin huecos, sin 1x2 y con pocas 2x2", () => {
+  it("en móvil (compact) cubre sin huecos y sin 1x2", () => {
     for (let count = 1; count <= 20; count++) {
       for (let attempt = 0; attempt < 4; attempt++) {
         const layout = generateBentoLayout(3, count, { compact: true })
@@ -135,7 +136,9 @@ describe("generateBentoLayout", () => {
         expect(tilesCompletely(layout)).toBe(true)
       }
     }
+  })
 
+  it("en móvil (compact) limita las 2x2 y el alto con 20 películas", () => {
     for (let attempt = 0; attempt < 10; attempt++) {
       const { sizes, rows } = generateBentoLayout(3, 20, { compact: true })
       expect(sizes.filter((size) => size === 3).length).toBeLessThanOrEqual(5)

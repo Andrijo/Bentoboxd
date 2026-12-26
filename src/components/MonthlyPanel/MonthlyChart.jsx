@@ -28,16 +28,20 @@ function lineSegments(months) {
   return segments.filter((segment) => segment.length > 1)
 }
 
+const isYear = (key) => key.length === 4
+const periodName = (key) => (isYear(key) ? key : formatMonthYear(key))
+const axisLabel = (key) => (isYear(key) ? key : formatMonth(key))
+
 function monthSummary({ monthly }, { key, count, average }) {
   const rating = average === null ? monthly.noRating : monthly.averageRating(average.toFixed(1))
-  return `${formatMonthYear(key)}: ${formatMovieCount(count)}, ${rating}`
+  return `${periodName(key)}: ${formatMovieCount(count)}, ${rating}`
 }
 
 /**
- * Dos gráficos alineados por mes, no uno de doble eje: películas y nota tienen
+ * Dos gráficos alineados por mes (o por año), no uno de doble eje: películas y nota tienen
  * escalas distintas. Cada columna es un botón que comparte una sola lectura.
  */
-export default function MonthlyChart({ months }) {
+export default function MonthlyChart({ months, label }) {
   const t = useMessages()
   const [activeKey, setActiveKey] = useState(null)
   const lastIndex = months.length - 1
@@ -54,7 +58,7 @@ export default function MonthlyChart({ months }) {
           {formatMovieCount(active.count)}
           {active.average !== null && ` · ${active.average.toFixed(1)}★`}
         </span>
-        <span>{formatMonthYear(active.key)}</span>
+        <span>{periodName(active.key)}</span>
       </figcaption>
 
       <div className="rd-monthly-plot">
@@ -68,7 +72,11 @@ export default function MonthlyChart({ months }) {
                   {lit && month.count > 0 && <span>{month.count}</span>}
                   <i
                     data-lit={lit ? "" : undefined}
-                    style={{ height: month.count ? `${Math.max(4, (month.count / maxCount) * BAR_AREA)}px` : 0 }}
+                    style={{
+                      height: month.count
+                        ? `${Math.max(4, (month.count / maxCount) * BAR_AREA)}px`
+                        : 0,
+                    }}
                   />
                 </div>
               )
@@ -77,28 +85,43 @@ export default function MonthlyChart({ months }) {
 
           <div className="rd-monthly-label">{t.monthly.averageLabel}</div>
           <div className="rd-monthly-line">
-            <span className="rd-monthly-tick" style={{ top: 0 }}>{MAX_RATING}★</span>
-            <span className="rd-monthly-tick" style={{ top: "100%" }}>0</span>
+            <span className="rd-monthly-tick" style={{ top: 0 }}>
+              {MAX_RATING}★
+            </span>
+            <span className="rd-monthly-tick" style={{ top: "100%" }}>
+              0
+            </span>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none">
               {lineSegments(months).map((points) => (
-                <polyline key={points[0]} points={points.join(" ")} vectorEffect="non-scaling-stroke" />
+                <polyline
+                  key={points[0]}
+                  points={points.join(" ")}
+                  vectorEffect="non-scaling-stroke"
+                />
               ))}
             </svg>
-            {months.map((month, i) => month.average !== null && (
-              <i
-                key={month.key}
-                className="rd-monthly-dot"
-                data-lit={month === active ? "" : undefined}
-                style={{ left: `${columnCenter(i, months.length)}%`, top: `${ratingTop(month.average)}%` }}
-              />
-            ))}
+            {months.map(
+              (month, i) =>
+                month.average !== null && (
+                  <i
+                    key={month.key}
+                    className="rd-monthly-dot"
+                    data-lit={month === active ? "" : undefined}
+                    style={{
+                      left: `${columnCenter(i, months.length)}%`,
+                      top: `${ratingTop(month.average)}%`,
+                    }}
+                  />
+                ),
+            )}
             {lastRated && (
               <span
                 className="rd-monthly-end"
                 style={{
                   left: `${columnCenter(months.indexOf(lastRated), months.length)}%`,
                   top: `${ratingTop(lastRated.average)}%`,
-                }}>
+                }}
+              >
                 {lastRated.average.toFixed(1)}
               </span>
             )}
@@ -107,13 +130,13 @@ export default function MonthlyChart({ months }) {
           <div className="rd-monthly-axis">
             {months.map((month, i) => (
               <span key={month.key}>
-                {(lastIndex - i) % labelEvery === 0 ? formatMonth(month.key) : ""}
+                {(lastIndex - i) % labelEvery === 0 ? axisLabel(month.key) : ""}
               </span>
             ))}
           </div>
         </div>
 
-        <div role="group" aria-label={t.monthly.perMonth} className="rd-monthly-hits">
+        <div role="group" aria-label={label} className="rd-monthly-hits">
           {months.map((month) => (
             <button
               key={month.key}

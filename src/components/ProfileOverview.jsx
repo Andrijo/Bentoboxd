@@ -1,10 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import StatTile from "./StatsSummary/StatTile.jsx"
 import HowCalculated from "./HowCalculated.jsx"
 import { Skeleton } from "./Skeleton.jsx"
 import { computeProfileStats } from "../utils/profileStats.js"
 import { profileHeadline } from "../utils/profileHeadline.js"
-import { formatDuration, formatFeedScope, formatHours, formatMovieCount } from "../utils/formatters.js"
+import {
+  formatDuration,
+  formatFeedScope,
+  formatHours,
+  formatMovieCount,
+} from "../utils/formatters.js"
 import { profileLink } from "../utils/profileUrl.js"
 import { useMessages } from "../i18n/index.js"
 
@@ -41,15 +46,44 @@ function CopyLinkButton({ username }) {
   )
 }
 
-export default function ProfileOverview({ movies, genres = {}, username, loading }) {
+/** De dónde sale el análisis y, si se guardó en este navegador, cómo borrarlo. */
+function ProfileSource({ scope, onForget }) {
   const t = useMessages()
-  const stats = useMemo(() => computeProfileStats(movies), [movies])
+
+  return (
+    <p className="rd-overview-scope">
+      {t.overview.sources[scope]}
+      {scope !== "feed" && (
+        <button type="button" className="rd-overview-forget" onClick={onForget}>
+          {t.overview.forget[scope]}
+        </button>
+      )}
+    </p>
+  )
+}
+
+export default function ProfileOverview({
+  movies,
+  genres = {},
+  username,
+  scope = "feed",
+  loading,
+  onForget,
+}) {
+  const t = useMessages()
+  const stats = computeProfileStats(movies)
   const headline = profileHeadline(stats, genres)
   const pending = <Skeleton width="64px" height="1.4rem" />
 
   let hoursTile = null
   if (loading) {
-    hoursTile = <StatTile label={t.overview.timeWatching} value={pending} detail={t.overview.addingRuntimes} />
+    hoursTile = (
+      <StatTile
+        label={t.overview.timeWatching}
+        value={pending}
+        detail={t.overview.addingRuntimes}
+      />
+    )
   } else if (stats.runtimeCount > 0) {
     hoursTile = (
       <StatTile
@@ -62,7 +96,9 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
 
   let tmdbTile = null
   if (loading) {
-    tmdbTile = <StatTile label={t.overview.versusAudience} value={pending} detail={t.overview.comparing} />
+    tmdbTile = (
+      <StatTile label={t.overview.versusAudience} value={pending} detail={t.overview.comparing} />
+    )
   } else if (stats.tmdbDiff !== null) {
     const sign = stats.tmdbDiff > 0 ? "+" : stats.tmdbDiff < 0 ? "−" : ""
     const partial = stats.tmdbCompared < stats.ratedCount
@@ -70,10 +106,9 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
       <StatTile
         label={t.overview.versusAudience}
         value={`${sign}${Math.abs(stats.tmdbDiff).toFixed(1)}`}
-        detail={`${t.overview.verdict[stats.tmdbVerdict]}${partial ? ` (${formatMovieCount(stats.tmdbCompared)})` : ""}`}>
-        <HowCalculated>
-          {t.overview.versusHow}
-        </HowCalculated>
+        detail={`${t.overview.verdict[stats.tmdbVerdict]}${partial ? ` (${formatMovieCount(stats.tmdbCompared)})` : ""}`}
+      >
+        <HowCalculated>{t.overview.versusHow}</HowCalculated>
       </StatTile>
     )
   }
@@ -82,11 +117,15 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
     <section className="rd-overview" aria-labelledby="rd-overview-title">
       <div className="rd-overview-head">
         <div className="rd-overview-intro">
-          <h2 id="rd-overview-title" className="rd-overview-title">@{username}</h2>
-          <p className="rd-overview-scope">{formatFeedScope(stats)}</p>
-          {headline &&<p className="rd-overview-headline">{headline}</p>}
+          <h2 id="rd-overview-title" className="rd-overview-title">
+            {username ? `@${username}` : t.overview.importTitle}
+          </h2>
+          <p className="rd-overview-scope">{formatFeedScope(stats, scope)}</p>
+          <ProfileSource scope={scope} onForget={onForget} />
+          {headline && <p className="rd-overview-headline">{headline}</p>}
         </div>
-        <CopyLinkButton username={username} />
+        {/* Un export solo existe en este navegador: el enlace abriría otra cosa. */}
+        {scope !== "export" && <CopyLinkButton username={username} />}
       </div>
 
       <div className="rd-overview-tiles">

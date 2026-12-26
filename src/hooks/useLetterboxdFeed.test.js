@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { renderHook, act } from "@testing-library/react"
-import { useLetterboxdFeed, FEED_LIMIT } from "./useLetterboxdFeed.js"
+import { useLetterboxdFeed } from "./useLetterboxdFeed.js"
+import { FEED_LIMIT } from "../services/letterboxdFeed.js"
 
 const RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <rss xmlns:letterboxd="https://letterboxd.com" xmlns:tmdb="https://themoviedb.org" version="2.0">
@@ -57,9 +58,7 @@ afterEach(() => {
 
 describe("useLetterboxdFeed", () => {
   it("parsea el feed y normaliza el usuario", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve({ ok: true, text: async () => RSS }),
-    )
+    const fetchMock = vi.fn(() => Promise.resolve({ ok: true, text: async () => RSS }))
     vi.stubGlobal("fetch", fetchMock)
 
     const { result } = renderHook(() => useLetterboxdFeed())
@@ -346,8 +345,7 @@ ${listItem}${films.join("")}${listItem}
   it("ignora la respuesta de una búsqueda anterior", async () => {
     let resolveFirst
     const firstResponse = new Promise((resolve) => {
-      resolveFirst = () =>
-        resolve({ ok: true, text: async () => rssWith("First Movie") })
+      resolveFirst = () => resolve({ ok: true, text: async () => rssWith("First Movie") })
     })
 
     vi.stubGlobal(

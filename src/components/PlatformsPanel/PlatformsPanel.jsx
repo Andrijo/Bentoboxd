@@ -18,32 +18,50 @@ export default function PlatformsPanel({ platformsData, movies, loading }) {
   return (
     <Panel
       id="rd-panel-streaming"
+      usesTmdb
       area="platforms"
       title={t.platformsPanel.title}
       subtitle={t.platformsPanel.subtitle}
-      actions={selectedPlatform && (
-        <button onClick={() => setSelectedPlatform(null)} type="button" className="rd-btn-ghost" style={{
-          fontSize: "var(--fs-xs)", padding: "4px 10px", borderRadius: "var(--radius-sm)",
-        }}>
-          <span aria-hidden="true">✕</span> {t.platformsPanel.clearFilter}
-        </button>
-      )}
-      style={{ fontFamily: "var(--font-mono)" }}>
+      actions={
+        selectedPlatform && (
+          <button
+            onClick={() => setSelectedPlatform(null)}
+            type="button"
+            className="rd-btn-ghost"
+            style={{
+              fontSize: "var(--fs-xs)",
+              padding: "4px 10px",
+              borderRadius: "var(--radius-sm)",
+            }}
+          >
+            <span aria-hidden="true">✕</span> {t.platformsPanel.clearFilter}
+          </button>
+        )
+      }
+      style={{ fontFamily: "var(--font-mono)" }}
+    >
       {loading ? (
         <PanelSkeleton variant="tiles" label={t.platformsPanel.loading} />
       ) : topPlatforms.length === 0 ? (
-        <div style={{
-          textAlign: "center", fontSize: "var(--fs-xs)",
-          color: "var(--c-text-muted)", fontFamily: "var(--font-mono)",
-        }}>
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "var(--fs-xs)",
+            color: "var(--c-text-muted)",
+            fontFamily: "var(--font-mono)",
+          }}
+        >
           {t.platformsPanel.empty}
         </div>
       ) : (
         <>
-          <div style={{
-            display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-            gap: "12px",
-          }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+              gap: "12px",
+            }}
+          >
             {topPlatforms.map(([name, count]) => (
               <PlatformTile
                 key={name}

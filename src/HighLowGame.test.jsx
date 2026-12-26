@@ -17,8 +17,8 @@ const movies = [1, 2, 3].map((n) => ({
 }))
 
 const button = (name) => screen.getByRole("button", { name })
-const higher = () => button(/Higher/)
-const lower = () => button(/Lower/)
+const higher = () => button("Mayor")
+const lower = () => button("Menor")
 
 describe("HighLowGame", () => {
   it("espera a que el usuario avance tras cada respuesta", () => {
@@ -40,9 +40,7 @@ describe("HighLowGame", () => {
     fireEvent.click(higher())
     fireEvent.click(button("Ver resultado"))
 
-    expect(
-      screen.getByRole("heading", { name: "¡HAS ACERTADO TODO!" }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "¡HAS ACERTADO TODO!" })).toBeInTheDocument()
     expect(screen.getByText("Racha final: 2")).toBeInTheDocument()
     expect(button("Jugar de nuevo")).toHaveFocus()
     unmount()
@@ -51,9 +49,7 @@ describe("HighLowGame", () => {
     fireEvent.click(lower())
     fireEvent.click(button("Ver resultado"))
 
-    expect(
-      screen.getByRole("heading", { name: "JUEGO TERMINADO" }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "JUEGO TERMINADO" })).toBeInTheDocument()
     expect(screen.getByText("Racha final: 0")).toBeInTheDocument()
   })
 
@@ -110,15 +106,11 @@ describe("HighLowGame", () => {
     render(<HighLowGame movies={movies} loading={false} />)
     fireEvent.click(lower())
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Incorrecto. Película 2: 2.",
-    )
+    expect(screen.getByRole("status")).toHaveTextContent("Incorrecto. Película 2: 2.")
   })
 
   it("ignora los atajos mientras está oculto", () => {
-    const { rerender } = render(
-      <HighLowGame movies={movies} loading={false} active={false} />,
-    )
+    const { rerender } = render(<HighLowGame movies={movies} loading={false} active={false} />)
 
     fireEvent.keyDown(window, { key: "ArrowUp" })
     expect(higher()).toBeEnabled()

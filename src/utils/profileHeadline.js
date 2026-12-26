@@ -19,9 +19,7 @@ function paceText(perWeek, { headline }) {
     return headline.aboutPerMonth(perMonth)
   }
   if (fraction === 0) return headline.perWeek(whole)
-  return fraction >= NEAR_NEXT
-    ? headline.almostPerWeek(whole + 1)
-    : headline.overPerWeek(whole)
+  return fraction >= NEAR_NEXT ? headline.almostPerWeek(whole + 1) : headline.overPerWeek(whole)
 }
 
 function genreText(genres, t) {
@@ -52,5 +50,7 @@ export function profileHeadline({ perWeek, tmdbVerdict }, genres) {
     paceText(perWeek, t),
     genre && `, ${genre}`,
     tmdb && `${genre ? "," : ""} ${t.headline.and} ${tmdb}`,
-  ].filter(Boolean).join("")
+  ]
+    .filter(Boolean)
+    .join("")
 }

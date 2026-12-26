@@ -1,3 +1,5 @@
+import { audienceDiff } from "./divergences.js"
+
 /** Escalones de calificación de Letterboxd, de 0.5 a 5. */
 export const RATING_STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
 
@@ -13,36 +15,33 @@ const parseLocalDate = (isoDate) => {
   return new Date(y, m - 1, d)
 }
 
-const mean = (values) =>
-  values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
+const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null)
 
 /**
  * Resumen del feed: calificaciones, comparación con TMDB, me gusta,
  * revisiones, década más vista, rango de fechas, horas vistas, ritmo semanal y día más activo.
  * `metrics.rating` (promedio de TMDB, 0–5) y `metrics.runtime` (minutos) solo
  * existen tras cargar metadatos.
+ *
+ * @param {import("../types.js").Movie[]} movies
  */
 export function computeProfileStats(movies) {
-  const rated = movies.filter((m) => m.rating > 0)
+  const rated = movies.filter((m) => m.rating)
 
   const distribution = RATING_STEPS.map((step) => ({
     rating: step,
     count: rated.filter((m) => m.rating === step).length,
   }))
 
-  const diffs = rated
-    .filter((m) => m.metrics?.rating > 0)
-    .map((m) => m.rating - m.metrics.rating)
+  const diffs = rated.map(audienceDiff).filter((diff) => diff !== null)
   const tmdbDiff = mean(diffs)
 
-  const runtimes = movies
-    .map((m) => m.metrics?.runtime)
-    .filter((minutes) => minutes > 0)
+  const runtimes = movies.map((m) => m.metrics?.runtime || 0).filter((minutes) => minutes > 0)
   const runtimeMinutes = runtimes.reduce((a, b) => a + b, 0)
 
   const decades = {}
   for (const m of movies) {
-    const year = parseInt(m.year, 10)
+    const year = Number(m.year)
     if (year) {
       const decade = Math.floor(year / 10) * 10
       decades[decade] = (decades[decade] || 0) + 1
@@ -54,13 +53,13 @@ export function computeProfileStats(movies) {
     .sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] || [null, 0]
 
   // Fechas ISO (AAAA-MM-DD): el orden de texto es el cronológico.
-  const dates = movies.map((m) => m.watchedDate).filter(Boolean).sort()
+  const dates = movies.flatMap((m) => m.watchedDate || []).sort()
 
   // Ritmo: películas por semana sobre el periodo cubierto (mínimo una semana,
   // para que unos pocos días seguidos no inflen el promedio).
   const watchDays = dates.map(parseLocalDate)
   const spanDays = watchDays.length
-    ? Math.round((watchDays[watchDays.length - 1] - watchDays[0]) / DAY_MS) + 1
+    ? Math.round((watchDays[watchDays.length - 1].getTime() - watchDays[0].getTime()) / DAY_MS) + 1
     : 0
   const perWeek = watchDays.length
     ? watchDays.length / (Math.max(spanDays, WEEK_DAYS) / WEEK_DAYS)

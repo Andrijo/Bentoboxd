@@ -27,6 +27,7 @@ function isValidMovie(movie) {
 /** JSON de TMDB, o null si la ruta no existe. */
 async function tmdbJson(path, params, apiKey) {
   const url = buildTmdbUpstreamUrl(path, new URLSearchParams(params), apiKey)
+  if (!url) throw new Error(`Ruta de TMDB no permitida: ${path}`)
   const res = await fetchWithRetry(url)
   if (res.status === 401) throw new TmdbAuthError()
   if (res.status === 404) return null
@@ -41,14 +42,18 @@ async function findMovieId({ title, year }, apiKey) {
   let results = year ? await search({ year }) : []
   // El año de Letterboxd no siempre coincide con el de TMDB.
   if (results.length === 0) results = await search({})
-  return results.length > 0 ? pickBestResult(results, Number(year)).id : null
+  return results.length > 0 ? pickBestResult(results, Number(year), title).id : null
 }
 
 async function resolveMovie(movie, apiKey) {
   const tmdbId = movie.tmdbId || (await findMovieId(movie, apiKey))
   const details =
     tmdbId &&
-    (await tmdbJson(`movie/${tmdbId}`, { append_to_response: "watch/providers,translations" }, apiKey))
+    (await tmdbJson(
+      `movie/${tmdbId}`,
+      { append_to_response: "watch/providers,translations" },
+      apiKey,
+    ))
   if (!details) return { status: "missing", platforms: [], titleEs: null, tmdbId: null }
 
   const providers = details["watch/providers"]?.results?.[COUNTRY]?.flatrate || []
