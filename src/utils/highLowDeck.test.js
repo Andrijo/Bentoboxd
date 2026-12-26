@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, it, expect } from "vitest"
 import { buildDeck, isCorrectGuess } from "./highLowDeck.js"
 import { seededRandom } from "./shuffle.js"

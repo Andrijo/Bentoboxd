@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, it, expect } from "vitest"
 import { MAX_STAGGER_MS, staggerDelay } from "./stagger.js"
 

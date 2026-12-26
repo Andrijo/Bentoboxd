@@ -1,5 +1,4 @@
-import { defineConfig } from "vitest/config"
-import { loadEnv } from "vite"
+import { defineConfig, loadEnv } from "vite"
 import react from "@vitejs/plugin-react"
 import { buildTmdbUpstreamUrl } from "./api/_lib/tmdbUpstream.js"
 import { resolveAvailability } from "./api/_lib/availability.js"
@@ -84,11 +83,6 @@ export default defineConfig(({ mode }) => {
           },
         },
       },
-    },
-    test: {
-      environment: "jsdom",
-      setupFiles: ["./src/test/setup.js"],
-      include: ["{src,api}/**/*.{test,spec}.{js,jsx}"],
     },
   }
 })
