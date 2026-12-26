@@ -6,6 +6,7 @@ import { resolveAvailability } from "./api/_lib/availability.js"
 import { resolveLeaving } from "./api/_lib/leaving.js"
 import { resolveShortLink } from "./api/_lib/shortLink.js"
 import { fetchWatchlistPage } from "./api/_lib/watchlistPage.js"
+import { serviceWorker } from "./pwa/serviceWorkerPlugin.js"
 
 const TMDB_PROXY_PREFIX = "/api/tmdb"
 
@@ -79,7 +80,13 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), babel({ presets: [reactCompilerPreset()] }), rejectDisallowedTmdb, serveApi],
+    plugins: [
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
+      rejectDisallowedTmdb,
+      serveApi,
+      serviceWorker(),
+    ],
     server: {
       proxy: {
         "/rss-proxy": {

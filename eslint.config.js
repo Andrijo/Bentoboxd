@@ -27,9 +27,15 @@ export default defineConfig([
   },
   {
     // Funciones serverless y config de Vite corren en Node.
-    files: ["api/**/*.js", "*.config.js"],
+    files: ["api/**/*.js", "pwa/**/*.js", "*.config.js"],
     languageOptions: {
       globals: globals.node,
+    },
+  },
+  {
+    files: ["pwa/sw.js"],
+    languageOptions: {
+      globals: globals.serviceworker,
     },
   },
   prettier,
