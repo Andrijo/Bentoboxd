@@ -380,6 +380,19 @@ export default {
     },
   },
 
+  leaving: {
+    title: "Leaving Netflix soon",
+    leavesOn: (date) => `Until ${date}`,
+    noDate: "No confirmed date",
+    fromWatchlist: "From this watchlist",
+    noneFromWatchlist: "No film on this watchlist leaves in the next 31 days.",
+    others: (movies) => `Also leaving: ${movies}`,
+    allLabel: "Other films leaving",
+    source: "Netflix Mexico, next 31 days. Data from",
+    leavesNetflixOn: (date) => `Leaves Netflix on ${date}`,
+    leavesNetflixSoon: "Leaving Netflix soon",
+  },
+
   opinionsPanel: {
     title: "UNPOPULAR OPINIONS",
     subtitle: "Biggest differences with the audience (TMDB)",

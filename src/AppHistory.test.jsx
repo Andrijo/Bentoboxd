@@ -3,6 +3,8 @@ import { File } from "node:buffer"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import App from "./App.jsx"
+// La app lo importa al usarlo: con la máquina cargada tardaría más que la espera.
+import "./services/letterboxdExport.js"
 import { clearStore, STORES } from "./services/localStore.js"
 import { fetchMetadataFromTMDB } from "./services/tmdb.js"
 

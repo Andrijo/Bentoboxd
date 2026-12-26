@@ -3,6 +3,7 @@ import babel from "@rolldown/plugin-babel"
 import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { buildTmdbUpstreamUrl } from "./api/_lib/tmdbUpstream.js"
 import { resolveAvailability } from "./api/_lib/availability.js"
+import { resolveLeaving } from "./api/_lib/leaving.js"
 import { resolveShortLink } from "./api/_lib/shortLink.js"
 import { fetchWatchlistPage } from "./api/_lib/watchlistPage.js"
 
@@ -52,6 +53,9 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  // La cuota gratuita es corta: una consulta por sesión de desarrollo.
+  let leaving = null
+
   const serveApi = {
     name: "serve-api",
     configureServer(server) {
@@ -62,6 +66,10 @@ export default defineConfig(({ mode }) => {
       server.middlewares.use("/api/resolve", async (req, res) => {
         const { searchParams } = new URL(req.originalUrl, "http://localhost")
         sendJson(res, await resolveShortLink(Object.fromEntries(searchParams)))
+      })
+      server.middlewares.use("/api/leaving", async (_req, res) => {
+        leaving ??= resolveLeaving(env.STREAMING_AVAILABILITY_API_KEY)
+        sendJson(res, await leaving)
       })
       server.middlewares.use("/api/availability", async (req, res) => {
         const payload = await readJson(req)

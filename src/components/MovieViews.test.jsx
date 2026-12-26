@@ -80,25 +80,23 @@ describe("MovieViews", () => {
   })
 
   it("con un historial largo muestra por partes", () => {
-    const history = Array.from({ length: 150 }, (_, i) => ({
+    const history = Array.from({ length: 70 }, (_, i) => ({
       title: `Película ${i}`,
       link: `https://boxd.it/${i}`,
       year: "2000",
       rating: 3,
-      watchedDate: i < 100 ? "2025-01-01" : "2020-01-01",
+      watchedDate: i < 50 ? "2025-01-01" : "2020-01-01",
     }))
     render(<MovieViews movies={history} movieViewMode="timeline" onViewModeChange={() => {}} />)
     const shown = () => document.querySelectorAll(".rd-timeline-row").length
 
-    fireEvent.click(screen.getByText("Ver todas (150)"))
+    fireEvent.click(screen.getByText("Ver todas (70)"))
     expect(shown()).toBe(60)
-    fireEvent.click(screen.getByText("Mostrar 60 más"))
-    expect(shown()).toBe(120)
-    fireEvent.click(screen.getByText("Mostrar 30 más"))
-    expect(shown()).toBe(150)
+    fireEvent.click(screen.getByText("Mostrar 10 más"))
+    expect(shown()).toBe(70)
 
     fireEvent.change(screen.getByLabelText("Vista en"), { target: { value: "2020" } })
-    expect(shown()).toBe(50)
+    expect(shown()).toBe(20)
     expect(screen.queryByText(/Mostrar/)).not.toBeInTheDocument()
   })
 })

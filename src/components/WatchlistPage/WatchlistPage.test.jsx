@@ -25,7 +25,7 @@ const RESULTS = {
 
 const json = (data, status = 200) => ({ ok: status < 400, status, json: async () => data })
 
-function stubApi({ watchlist, availability } = {}) {
+function stubApi({ watchlist, availability, leaving = [] } = {}) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input, init) => {
@@ -34,6 +34,7 @@ function stubApi({ watchlist, availability } = {}) {
         const movies = PAGES[url.searchParams.get("page")]
         return watchlist?.() ?? json({ movies, total: 4, lastPage: 2 })
       }
+      if (url.pathname === "/api/leaving") return json({ available: true, movies: leaving })
       const { movies } = JSON.parse(init.body)
       return availability?.() ?? json({ results: movies.map(({ title }) => RESULTS[title]) })
     }),
@@ -128,7 +129,7 @@ describe("WatchlistPage", () => {
     stubApi()
     render(<WatchlistPage username="ana" profileLoading />)
 
-    expect(fetch).not.toHaveBeenCalled()
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/leaving"])
   })
 
   it("explica una watchlist inaccesible y permite reintentar", async () => {
@@ -159,5 +160,22 @@ describe("WatchlistPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("TMDB no respondió para 3 películas")
     fireEvent.click(screen.getByRole("button", { name: "Sin streaming" }))
     expect(screen.getByText("Ninguna película en este grupo.")).toBeInTheDocument()
+  })
+
+  it("destaca lo de la watchlist que se va pronto de Netflix", async () => {
+    stubApi({
+      leaving: [
+        { tmdbId: 1, title: "Dune", year: "2021", leavesOn: "2026-01-10", link: null },
+        { tmdbId: 9, title: "Otra", year: null, leavesOn: null, link: null },
+      ],
+    })
+    render(<WatchlistPage username="ana" profileLoading={false} />)
+    await screen.findByText("1 de 3 películas en streaming")
+
+    const mine = screen.getByRole("list", { name: "De esta watchlist" })
+    expect(mine).toHaveTextContent("Dune (2021)Hasta el 10 ene 2026")
+    expect(screen.getByText("Se va de Netflix el 10 ene 2026")).toBeInTheDocument()
+    expect(screen.getByText("Otras que se van: 1 película")).toBeInTheDocument()
+    expect(screen.getByText("Sin fecha confirmada")).toBeInTheDocument()
   })
 })

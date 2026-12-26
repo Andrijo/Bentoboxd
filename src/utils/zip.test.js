@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { createZip } from "../test/zip.js"
 import { readZip } from "./zip.js"
 
@@ -33,5 +33,19 @@ describe("readZip", () => {
     const corrupt = Buffer.from(zip)
     corrupt.fill(0xff, 35, 40)
     await expect(readZip(new Blob([corrupt]), all)).rejects.toMatchObject(invalid)
+  })
+
+  it("detecta un índice que apunta a otra parte del archivo", async () => {
+    const zip = createZip({ "a.csv": "contenido" })
+    zip.writeUInt32LE(0, 0)
+    await expect(readZip(new Blob([zip]), all)).rejects.toMatchObject({ code: "ZIP_INVALID" })
+  })
+
+  it("avisa si el navegador no puede descomprimir", async () => {
+    vi.stubGlobal("DecompressionStream", undefined)
+    await expect(readZip(new Blob([createZip({})]), all)).rejects.toMatchObject({
+      code: "ZIP_UNSUPPORTED",
+    })
+    vi.unstubAllGlobals()
   })
 })

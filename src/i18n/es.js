@@ -382,6 +382,19 @@ export default {
     },
   },
 
+  leaving: {
+    title: "Se van pronto de Netflix",
+    leavesOn: (date) => `Hasta el ${date}`,
+    noDate: "Sin fecha confirmada",
+    fromWatchlist: "De esta watchlist",
+    noneFromWatchlist: "Ninguna película de esta watchlist se va en los próximos 31 días.",
+    others: (movies) => `Otras que se van: ${movies}`,
+    allLabel: "Otras películas que se van",
+    source: "Netflix México, próximos 31 días. Datos de",
+    leavesNetflixOn: (date) => `Se va de Netflix el ${date}`,
+    leavesNetflixSoon: "Se va pronto de Netflix",
+  },
+
   opinionsPanel: {
     title: "OPINIONES IMPOPULARES",
     subtitle: "Mayores diferencias con el público (TMDB)",

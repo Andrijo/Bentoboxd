@@ -5,10 +5,11 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 // Lógica pura: corre en Node, sin el coste de crear un DOM por archivo.
 const NODE_TESTS = [
   "api/**/*.test.js",
+  "pwa/*.test.js",
   "src/constants/*.test.js",
   "src/services/letterboxd.test.js",
   "src/services/letterboxdExport.test.js",
-  "src/services/feedHistory.test.js",
+  "src/services/{feedHistory,http,leaving,localStore}.test.js",
   "src/utils/csv.test.js",
   "src/utils/zip.test.js",
   "src/components/BentoGrid/bentoPatterns.test.js",
