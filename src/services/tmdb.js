@@ -1,24 +1,40 @@
 import { GENRE_KEYS, OTHER_GENRE, TMDB_GENRES } from "../constants/genres.js"
 import { getLocale } from "../i18n/index.js"
-import { codedError, fetchWithRetry, mapWithConcurrency } from "./http.js"
+import {
+  codedError,
+  createPacer,
+  fetchWithRetry,
+  mapWithConcurrency,
+  RATE_LIMIT_WAIT_MS,
+} from "./http.js"
+import { readKnownMetadata, saveDetails, saveMatch } from "./metadataStore.js"
 import { pickBestResult, spanishTitle } from "../utils/tmdbMatching.js"
 
 const AUTH_ERROR =
   "TMDB rechazó la API key (401). Revisa que TMDB_API_KEY esté definida en el servidor (o en .env en local)."
-const CACHE_LIMIT = 300
+const CACHE_LIMIT = 5000
 // La key la añade el proxy (api/tmdb.js en producción, vite.config.js en dev).
 const TMDB_PROXY_URL = (import.meta.env.VITE_TMDB_PROXY_URL || "/api/tmdb").replace(/\/$/, "")
 const SEARCH_URL = `${TMDB_PROXY_URL}/search/movie`
 const DETAILS_URL = `${TMDB_PROXY_URL}/movie`
+const POSTER_URL = "https://image.tmdb.org/t/p/w342"
+const LOGO_URL = "https://image.tmdb.org/t/p/w45"
 const PERSON_PHOTO_URL = "https://image.tmdb.org/t/p/w185"
 
 /** Máximo de películas procesadas en paralelo (cada una hace 2-3 requests). */
 export const TMDB_CONCURRENCY = 5
 
-const metadataCache = new Map()
-const platformLogoCache = new Map()
+/** Desde aquí la carga es larga (un export): más paralela, dosificada y progresiva. */
+export const LONG_LOAD_MOVIES = 100
+const LONG_LOAD_CONCURRENCY = 10
+/** Peticiones por segundo; por debajo del límite por minuto de api/tmdb.js. */
+const LONG_LOAD_RATE = 20
+const PROGRESS_INTERVAL_MS = 1000
 
-async function fetchTmdb(url, options) {
+const metadataCache = new Map()
+
+async function fetchTmdb(url, { waitTurn, ...options }) {
+  await waitTurn?.(options.signal)
   const res = await fetchWithRetry(url, options)
   if (res.status === 401) throw codedError(AUTH_ERROR, "TMDB_AUTH")
   return res
@@ -27,7 +43,6 @@ async function fetchTmdb(url, options) {
 /** Vacía la caché en memoria (tests o cambio de contexto). */
 export function clearMetadataCache() {
   metadataCache.clear()
-  platformLogoCache.clear()
 }
 
 function cacheSet(key, value) {
@@ -78,7 +93,8 @@ function pickGenres(movieInfo, detailsData) {
 async function searchMovies(title, year, options) {
   const params = new URLSearchParams({
     query: title,
-    language: getLocale(),
+    // Letterboxd titula en inglés: con los títulos traducidos gana una homónima.
+    language: "en-US",
   })
   if (year) params.set("year", String(year))
 
@@ -89,87 +105,89 @@ async function searchMovies(title, year, options) {
   return data?.results || []
 }
 
-async function fetchOne({ title, year, tmdbId }, options) {
-  const key = movieCacheKey({ title, year, tmdbId })
+/** ID de TMDB de una película sin él: null si no está, undefined si falló. */
+async function findMovie({ title, year }, options) {
+  let results = await searchMovies(title, year, options)
+
+  // El año de Letterboxd no siempre coincide con el de TMDB.
+  if (year && results?.length === 0) results = await searchMovies(title, null, options)
+  if (results === null) return undefined
+  return results.length > 0 ? pickBestResult(results, year, title) : null
+}
+
+/** Datos de una película que la app usa y guarda; undefined si la petición falló. */
+async function fetchDetails(tmdbId, movieInfo, options) {
+  const res = await fetchTmdb(
+    `${DETAILS_URL}/${tmdbId}?append_to_response=credits,watch/providers,translations&language=${getLocale()}`,
+    options,
+  )
+  if (!res.ok) return undefined
+
+  const data = await res.json()
+  const providers = data["watch/providers"]?.results?.MX?.flatrate || []
+  const directorCredits = (data.credits?.crew || []).filter((person) => person.job === "Director")
+  const castCredits = data.credits?.cast?.slice(0, 9) || []
+  const genres = pickGenres(movieInfo, data)
+
+  return {
+    tmdbId,
+    titleEs: spanishTitle(data),
+    poster: data.poster_path ? `${POSTER_URL}${data.poster_path}` : null,
+    genres,
+    directors: [...new Set(directorCredits.map((person) => person.name).filter(Boolean))],
+    actors: castCredits.map((person) => person.name),
+    photos: personPhotos([...directorCredits, ...castCredits]),
+    countries: [
+      ...new Set(
+        (data.production_countries || []).map((country) => country.iso_3166_1).filter(Boolean),
+      ),
+    ],
+    platforms: providers.map((provider) => provider.provider_name),
+    logos: Object.fromEntries(
+      providers.map((provider) => [provider.provider_name, `${LOGO_URL}${provider.logo_path}`]),
+    ),
+    globalRating: data.vote_average ? (data.vote_average / 2).toFixed(1) : null,
+    popularity: data.popularity || 0,
+    runtime: data.runtime || 0,
+    releaseDate: data.release_date || null,
+  }
+}
+
+/**
+ * Datos de una película: null si TMDB no la tiene y undefined si falló, para
+ * no guardar errores transitorios. `known` es lo que ya había en IndexedDB.
+ */
+async function fetchOne(movie, known, options) {
+  const { title, year } = movie
+  const key = movieCacheKey(movie)
   if (metadataCache.has(key)) return metadataCache.get(key)
+
+  const remember = (details) => {
+    const item = details && { title, queryYear: year, ...details }
+    cacheSet(key, item)
+    return item
+  }
+
+  if (known && (known.details || !known.tmdbId)) return remember(known.details)
 
   // Con el ID del feed no hace falta buscar: el título puede coincidir con
   // cortos u otras películas homónimas del mismo año.
-  /** @type {{ id: number, genre_ids?: number[] } | null} */
+  let tmdbId = known?.tmdbId || movie.tmdbId
+  /** @type {{ id: number, genre_ids?: number[] } | null | undefined} */
   let movieInfo = null
   if (!tmdbId) {
-    let results = await searchMovies(title, year, options)
-    if (results === null) return null
+    movieInfo = await findMovie(movie, options)
+    if (movieInfo === undefined) return undefined
 
-    // Si el año del RSS no coincide con el de TMDB, reintenta sin filtro.
-    if (year && results.length === 0) {
-      results = await searchMovies(title, null, options)
-      if (results === null) return null
-    }
-
-    if (results.length === 0) {
-      cacheSet(key, null)
-      return null
-    }
-
-    movieInfo = pickBestResult(results, year)
+    tmdbId = movieInfo?.id ?? null
+    saveMatch(key, tmdbId)
+    if (!tmdbId) return remember(null)
   }
 
-  const movieId = tmdbId || movieInfo?.id
-  const detailsRes = await fetchTmdb(
-    `${DETAILS_URL}/${movieId}?append_to_response=credits,watch/providers,translations&language=${getLocale()}`,
-    options,
-  )
-
-  if (!detailsRes.ok) return null
-
-  const detailsData = await detailsRes.json()
-
-  const platforms =
-    detailsData["watch/providers"]?.results?.MX?.flatrate?.map((p) => {
-      platformLogoCache.set(p.provider_name, `https://image.tmdb.org/t/p/w45${p.logo_path}`)
-      return p.provider_name
-    }) || []
-
-  const directorCredits = (detailsData.credits?.crew || []).filter(
-    (person) => person.job === "Director",
-  )
-  const directors = [...new Set(directorCredits.map((person) => person.name).filter(Boolean))]
-
-  const castCredits = detailsData.credits?.cast?.slice(0, 9) || []
-  const actors = castCredits.map((a) => a.name)
-
-  const countries = [
-    ...new Set(
-      (detailsData.production_countries || []).map((country) => country.iso_3166_1).filter(Boolean),
-    ),
-  ]
-
-  const globalRating = detailsData.vote_average ? (detailsData.vote_average / 2).toFixed(1) : null
-  const genres = pickGenres(movieInfo, detailsData)
-
-  const item = {
-    title,
-    queryYear: year,
-    tmdbId: movieId,
-    titleEs: spanishTitle(detailsData),
-    genres,
-    genre: genres[0],
-    directors,
-    director: directors[0] || null,
-    actors,
-    photos: personPhotos([...directorCredits, ...castCredits]),
-    countries,
-    country: countries[0] || "UNKNOWN",
-    platforms,
-    globalRating,
-    popularity: detailsData.popularity || 0,
-    runtime: detailsData.runtime || 0,
-    releaseDate: detailsData.release_date || null,
-  }
-
-  cacheSet(key, item)
-  return item
+  const details = await fetchDetails(tmdbId, movieInfo, options)
+  if (!details) return undefined
+  saveDetails(tmdbId, details)
+  return remember(details)
 }
 
 function personPhotos(people) {
@@ -180,98 +198,106 @@ function personPhotos(people) {
   )
 }
 
+function countBy(items, field) {
+  const counts = {}
+  for (const item of items) {
+    for (const name of item[field]) counts[name] = (counts[name] || 0) + 1
+  }
+  return counts
+}
+
+/** Suma lo encontrado hasta ahora; sirve igual a media carga que al final. */
+function aggregate(results) {
+  const found = results.filter(Boolean)
+
+  return {
+    // Se deriva de GENRE_KEYS para no duplicar la lista de géneros.
+    genres: {
+      ...Object.fromEntries(GENRE_KEYS.map((genre) => [genre, 0])),
+      ...countBy(found, "genres"),
+    },
+    directors: countBy(found, "directors"),
+    actors: countBy(found, "actors"),
+    countries: countBy(found, "countries"),
+    platforms: {
+      counts: countBy(found, "platforms"),
+      logos: Object.assign({}, ...found.map((item) => item.logos)),
+    },
+    photos: Object.assign({}, ...found.map((item) => item.photos)),
+    rawResults: results.map((item) => item ?? null),
+    matched: found.length,
+  }
+}
+
 /**
+ * Datos de TMDB de una lista de películas, en su orden. Con `onProgress`
+ * publica lo
+ * acumulado, junto con `progress`, cada segundo de una carga larga.
+ *
  * @param {(string | Partial<import("../types.js").Movie>)[]} movies
- * @param {{ signal?: AbortSignal }} [options]
+ * @param {{ signal?: AbortSignal, onProgress?: (partial: object) => void }} [options]
  */
-export async function fetchMetadataFromTMDB(movies, { signal } = {}) {
-  // Se deriva de GENRE_KEYS para no duplicar la lista de géneros.
-  const genreCounts = Object.fromEntries(GENRE_KEYS.map((genre) => [genre, 0]))
-
-  const normalized = (movies || []).map(normalizeMovie).filter((movie) => movie.title)
-
-  // Deduplica por título + año antes de repartir el trabajo.
+export async function fetchMetadataFromTMDB(movies, { signal, onProgress } = {}) {
+  // Deduplica antes de repartir el trabajo.
   const uniqueMovies = new Map()
-  normalized.forEach((movie) => {
+  for (const movie of (movies || []).map(normalizeMovie)) {
     const key = movieCacheKey(movie)
-    if (!uniqueMovies.has(key)) uniqueMovies.set(key, movie)
-  })
+    if (movie.title && !uniqueMovies.has(key)) uniqueMovies.set(key, movie)
+  }
+
+  const pending = new Map([...uniqueMovies].filter(([key]) => !metadataCache.has(key)))
+  const known = await readKnownMetadata(pending)
+
+  const total = uniqueMovies.size
+  const isLong = total > LONG_LOAD_MOVIES
+  const options = isLong
+    ? { signal, maxRetryDelay: RATE_LIMIT_WAIT_MS, waitTurn: createPacer(LONG_LOAD_RATE) }
+    : { signal }
+
+  const partial = []
+  let done = 0
+  let lastProgress = Date.now()
+  const reportProgress = () => {
+    if (!onProgress || !isLong || Date.now() - lastProgress < PROGRESS_INTERVAL_MS) return
+    lastProgress = Date.now()
+    onProgress({ ...aggregate([...partial]), progress: { done, total } })
+  }
 
   // Un fallo puntual de red no tumba el resto; auth y abort sí.
   let fatalError = null
   const results = await mapWithConcurrency(
-    [...uniqueMovies.values()],
-    TMDB_CONCURRENCY,
-    async (movie) => {
-      if (fatalError) return null
+    [...uniqueMovies],
+    isLong ? LONG_LOAD_CONCURRENCY : TMDB_CONCURRENCY,
+    async ([key, movie]) => {
+      if (fatalError) return undefined
 
+      let item
       try {
-        return await fetchOne(movie, { signal })
-      } catch (e) {
-        if (e.code === "TMDB_AUTH" || e.name === "AbortError") {
-          fatalError = e
-          throw e
+        if (signal?.aborted) throw signal.reason
+        item = await fetchOne(movie, known.get(key), options)
+      } catch (error) {
+        if (error.code === "TMDB_AUTH" || error.name === "AbortError") {
+          fatalError = error
+          throw error
         }
-        return null
       }
+      partial.push(item)
+      done += 1
+      reportProgress()
+      return item
     },
   )
 
-  // Solo lo no encontrado queda en caché: el resto vale la pena reintentarlo.
-  const keys = [...uniqueMovies.keys()]
-  const failed = results.filter((item, i) => !item && !metadataCache.has(keys[i])).length
-
-  const directorCounts = {}
-  const actorCounts = {}
-  const countryCounts = {}
-  const platformCounts = {}
-  const photos = {}
-
-  results.forEach((item) => {
-    if (!item) return
-
-    Object.assign(photos, item.photos)
-
-    item.genres.forEach((genre) => {
-      if (genre in genreCounts) genreCounts[genre] += 1
-    })
-
-    const directors = item.directors || (item.director ? [item.director] : [])
-    directors.forEach((director) => {
-      directorCounts[director] = (directorCounts[director] || 0) + 1
-    })
-
-    item.actors.forEach((actor) => {
-      actorCounts[actor] = (actorCounts[actor] || 0) + 1
-    })
-
-    const countries = item.countries || (item.country ? [item.country] : [])
-    countries.forEach((country) => {
-      if (country !== "UNKNOWN") {
-        countryCounts[country] = (countryCounts[country] || 0) + 1
-      }
-    })
-
-    item.platforms.forEach((platform) => {
-      platformCounts[platform] = (platformCounts[platform] || 0) + 1
-    })
-  })
+  const { matched, ...metadata } = aggregate(results)
+  const unmatched = [...uniqueMovies.values()].filter((_, i) => results[i] === null)
 
   return {
-    genres: genreCounts,
-    directors: directorCounts,
-    actors: actorCounts,
-    countries: countryCounts,
-    platforms: {
-      counts: platformCounts,
-      logos: Object.fromEntries(platformLogoCache),
-    },
-    photos,
-    rawResults: results,
+    ...metadata,
     coverage: {
-      total: results.length,
-      matched: results.filter(Boolean).length,
-      failed,
+      total,
+      matched,
+      failed: total - matched - unmatched.length,
+      unmatched: unmatched.map(({ title, year }) => ({ title, year })),
     },
   }
 }

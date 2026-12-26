@@ -42,7 +42,7 @@ async function findMovieId({ title, year }, apiKey) {
   let results = year ? await search({ year }) : []
   // El año de Letterboxd no siempre coincide con el de TMDB.
   if (results.length === 0) results = await search({})
-  return results.length > 0 ? pickBestResult(results, Number(year)).id : null
+  return results.length > 0 ? pickBestResult(results, Number(year), title).id : null
 }
 
 async function resolveMovie(movie, apiKey) {

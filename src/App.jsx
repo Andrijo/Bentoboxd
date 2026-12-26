@@ -9,6 +9,7 @@ import DataPanels from "./components/DataPanels.jsx"
 import GamesCta from "./components/GamesCta.jsx"
 import EmptyLanding from "./components/EmptyLanding.jsx"
 import ErrorNotice from "./components/ErrorNotice.jsx"
+import YearSelect from "./components/YearSelect.jsx"
 import KeepAlive from "./components/KeepAlive.jsx"
 import { BentoSkeleton, PageSkeleton } from "./components/Skeleton.jsx"
 import { useLetterboxdFeed } from "./hooks/useLetterboxdFeed.js"
@@ -18,9 +19,12 @@ import { useOverscrollColor } from "./hooks/useOverscrollColor.js"
 import { usePreference } from "./hooks/usePreference.js"
 import { MOVIE_VIEWS } from "./constants/movieViews.js"
 import { useTheme } from "./hooks/useTheme.js"
+import { forgetHistory } from "./services/feedHistory.js"
+import { forgetImport, readImport, saveImport } from "./services/importStore.js"
 import { mergeMetadata } from "./utils/mergeMetadata.js"
 import { addRecentProfile, readRecentProfiles, saveRecentProfiles } from "./utils/recentProfiles.js"
 import { readProfileParam, writeProfileParam } from "./utils/profileUrl.js"
+import { watchedIn, watchedYears } from "./utils/watchedYears.js"
 import { useLanguage, useMessages } from "./i18n/index.js"
 
 // Páginas secundarias: se descargan al abrirlas, o antes, al apuntar a su pestaña.
@@ -32,6 +36,9 @@ const PAGE_LOADERS = {
 const WatchlistPage = lazy(PAGE_LOADERS.watchlist)
 const Quiz = lazy(PAGE_LOADERS.quiz)
 const HighLowGame = lazy(PAGE_LOADERS["higher-lower"])
+
+const NO_TABS = []
+const TABS = ["profile", "watchlist", "quiz", "higher-lower"]
 
 const preloadPage = (page) => {
   // Si falla, `lazy` lo reintenta al abrir la página.
@@ -46,12 +53,17 @@ export default function App() {
   const [movieViewMode, setMovieViewMode] = usePreference("movies", MOVIE_VIEWS)
   const [recentProfiles, setRecentProfiles] = useState(readRecentProfiles)
   const [route, navigate] = useHashRoute()
+  const [savedImport, setSavedImport] = useState(null)
+  // Los juegos usan todo el historial o solo lo visto en un año.
+  const [gameYear, setGameYear] = useState("")
   const mainRef = useRef(null)
   useOverscrollColor()
   const [theme, toggleTheme] = useTheme()
 
   const {
-    movies,
+    movies: feedMovies,
+    scope,
+    reviewCount,
     loading: feedLoading,
     error,
     canRetry,
@@ -59,7 +71,7 @@ export default function App() {
     fetchMovies: fetchFeed,
     cancelFeed,
     resetFeed,
-    setMovies,
+    openImport,
   } = useLetterboxdFeed()
 
   const {
@@ -70,9 +82,12 @@ export default function App() {
     platforms,
     photos,
     coverage,
+    rawResults,
+    progress,
     loading: metaLoading,
     error: genreError,
     fetchMetadata,
+    pauseMetadata,
     resetMetadata,
   } = useTMDBMetadata()
 
@@ -80,13 +95,12 @@ export default function App() {
     saveRecentProfiles(recentProfiles)
   }, [recentProfiles])
 
-  const loadMetadata = async (feedMovies) => {
-    // Null si falló o si otra carga la reemplazó.
-    const metadata = await fetchMetadata(
-      feedMovies.map(({ title, year, tmdbId }) => ({ title, year, tmdbId })),
-    )
-    if (metadata) setMovies((prev) => mergeMetadata(prev, metadata.rawResults))
-  }
+  useEffect(() => {
+    readImport().then(setSavedImport)
+  }, [])
+
+  const loadMetadata = (list) =>
+    fetchMetadata(list.map(({ title, year, tmdbId }) => ({ title, year, tmdbId })))
 
   const handleFetch = async (input) => {
     // SearchSection llama con el evento del click; los perfiles con un string.
@@ -101,6 +115,7 @@ export default function App() {
     // También solo entonces va a la URL, para poder compartirla o recargar.
     writeProfileParam(feed.username)
 
+    setGameYear("")
     resetMetadata()
     await loadMetadata(feed.movies)
   }
@@ -112,6 +127,22 @@ export default function App() {
 
   const removeRecentProfile = (user) => {
     setRecentProfiles((prev) => prev.filter((profile) => profile !== user))
+  }
+
+  const showImport = (imported) => {
+    setUrl("")
+    openImport(imported)
+    // Un export no se puede compartir por enlace.
+    writeProfileParam(null)
+    setGameYear("")
+    resetMetadata()
+    loadMetadata(imported.movies)
+  }
+
+  const importHistory = (imported) => {
+    setSavedImport(imported)
+    saveImport(imported)
+    showImport(imported)
   }
 
   const clearProfile = () => {
@@ -127,10 +158,23 @@ export default function App() {
     clearProfile()
   }
 
+  const forgetSaved = async () => {
+    if (scope === "export") {
+      resetToStart()
+      setSavedImport(null)
+      await forgetImport()
+      return
+    }
+    await forgetHistory(username)
+    // Vuelve a lo que trae el feed.
+    await handleFetch(username)
+  }
+
   // Los efectos de abajo siempre usan la última versión sin re-suscribirse.
   const syncProfile = useEffectEvent(() => {
     const user = readProfileParam()
-    if (user === username) return
+    // Un export no va en la URL.
+    if (user === (scope === "export" ? null : username)) return
     if (user) selectProfile(user)
     else clearProfile()
   })
@@ -146,16 +190,35 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = username && movies.length > 0 ? t.app.profileTitle(username) : t.document.title
-  }, [t, username, movies.length])
+    document.title =
+      username && feedMovies.length > 0 ? t.app.profileTitle(username) : t.document.title
+  }, [t, username, feedMovies.length])
 
+  const movies = rawResults ? mergeMetadata(feedMovies, rawResults) : feedMovies
   // `title` conserva el del feed, que es con el que se emparejan los metadatos.
   const displayMovies =
     language === "es" ? movies.map((m) => (m.titleEs ? { ...m, title: m.titleEs } : m)) : movies
 
   // Sin feed cargado (p. ej. al recargar en #quiz) solo existe el perfil.
   const hasMovies = movies.length > 0
-  const page = hasMovies ? route : "profile"
+  // La watchlist se lee de Letterboxd: un CSV suelto no dice de quién es.
+  const tabs = hasMovies ? TABS.filter((tab) => username || tab !== "watchlist") : NO_TABS
+  const page = tabs.includes(route) ? route : "profile"
+  const profileKey = `${scope === "export" ? "export" : "feed"}:${username}`
+
+  const years = scope === "feed" ? [] : watchedYears(displayMovies)
+  const gameMovies = watchedIn(displayMovies, gameYear)
+  const gameYearSelect = years.length > 1 && (
+    <div className="rd-game-year">
+      <YearSelect
+        label={t.filters.watched}
+        allLabel={t.filters.allHistory}
+        years={years}
+        value={gameYear}
+        onChange={setGameYear}
+      />
+    </div>
+  )
 
   return (
     <div
@@ -180,7 +243,7 @@ export default function App() {
 
       <AppHeader
         page={page}
-        showTabs={hasMovies}
+        tabs={tabs}
         theme={theme}
         onNavigate={navigate}
         onPreload={preloadPage}
@@ -215,9 +278,11 @@ export default function App() {
                 movies={displayMovies}
                 genres={genres}
                 username={username}
-                loading={metaLoading}
+                scope={scope}
+                loading={metaLoading && !progress}
+                onForget={forgetSaved}
               />
-              <SectionNav showTmdbSections={!genreError} />
+              <SectionNav showTmdbSections={!genreError} showHistory={scope !== "feed"} />
               <DataPanels
                 movies={displayMovies}
                 genres={genres}
@@ -227,12 +292,16 @@ export default function App() {
                 platforms={platforms}
                 photos={photos}
                 coverage={coverage}
+                progress={progress}
+                scope={scope}
+                reviewCount={reviewCount}
                 loading={metaLoading}
                 error={genreError}
-                onRetry={() => loadMetadata(movies)}
+                onRetry={() => loadMetadata(feedMovies)}
+                onPause={pauseMetadata}
               >
                 <MovieViews
-                  key={username}
+                  key={profileKey}
                   movies={displayMovies}
                   movieViewMode={movieViewMode}
                   onViewModeChange={setMovieViewMode}
@@ -244,15 +313,18 @@ export default function App() {
 
           <EmptyLanding
             loading={feedLoading}
-            movies={movies}
+            movies={feedMovies}
             error={error}
             recentProfiles={recentProfiles}
             onProfileSelect={selectProfile}
             onProfileRemove={removeRecentProfile}
+            savedImport={savedImport}
+            onImport={importHistory}
+            onOpenSavedImport={() => showImport(savedImport)}
           />
         </div>
 
-        {hasMovies && (
+        {tabs.includes("watchlist") && (
           <KeepAlive key={`watchlist:${username}`} active={page === "watchlist"}>
             <Suspense fallback={<PageSkeleton />}>
               <WatchlistPage username={username} profileLoading={metaLoading} />
@@ -262,10 +334,12 @@ export default function App() {
 
         {/* Las partidas se conservan entre pestañas y se reinician por perfil. */}
         {hasMovies && (
-          <KeepAlive key={`higher-lower:${username}`} active={page === "higher-lower"}>
+          <KeepAlive key={`higher-lower:${profileKey}`} active={page === "higher-lower"}>
+            {gameYearSelect}
             <Suspense fallback={<PageSkeleton />}>
               <HighLowGame
-                movies={displayMovies}
+                key={gameYear}
+                movies={gameMovies}
                 username={username}
                 loading={metaLoading}
                 active={page === "higher-lower"}
@@ -276,10 +350,12 @@ export default function App() {
         )}
 
         {hasMovies && (
-          <KeepAlive key={`quiz:${username}`} active={page === "quiz"}>
+          <KeepAlive key={`quiz:${profileKey}`} active={page === "quiz"}>
+            {gameYearSelect}
             <Suspense fallback={<PageSkeleton />}>
               <Quiz
-                movies={displayMovies}
+                key={gameYear}
+                movies={gameMovies}
                 username={username}
                 loading={metaLoading}
                 onBack={() => navigate("profile")}

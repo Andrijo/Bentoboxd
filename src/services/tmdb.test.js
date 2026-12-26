@@ -69,7 +69,6 @@ describe("fetchMetadataFromTMDB", () => {
     expect(result.rawResults).toHaveLength(1)
     expect(result.rawResults[0]).toMatchObject({
       title: "Inception",
-      genre: "scienceFiction",
       genres: ["scienceFiction", "drama"],
       directors: ["Christopher Nolan"],
       countries: ["US"],
@@ -239,7 +238,7 @@ describe("fetchMetadataFromTMDB", () => {
     expect(result.rawResults).toEqual([null])
     expect(result.genres.other).toBe(0)
     expect(Object.keys(result.directors)).toHaveLength(0)
-    expect(result.coverage).toEqual({ total: 1, matched: 0, failed: 0 })
+    expect(result.coverage).toMatchObject({ total: 1, matched: 0, failed: 0 })
   })
 
   it("cuenta aparte las películas con fallo transitorio y las reintenta", async () => {
@@ -260,11 +259,11 @@ describe("fetchMetadataFromTMDB", () => {
     )
 
     const first = await fetchMetadataFromTMDB(["Inception", "Dune"])
-    expect(first.coverage).toEqual({ total: 2, matched: 1, failed: 1 })
+    expect(first.coverage).toMatchObject({ total: 2, matched: 1, failed: 1 })
 
     tmdbUp = true
     const retry = await fetchMetadataFromTMDB(["Inception", "Dune"])
-    expect(retry.coverage).toEqual({ total: 2, matched: 2, failed: 0 })
+    expect(retry.coverage).toMatchObject({ total: 2, matched: 2, failed: 0 })
   })
 
   it("cuenta una sola vez la película repetida en el diario", async () => {
@@ -282,7 +281,7 @@ describe("fetchMetadataFromTMDB", () => {
       { title: "Inception", year: 2010 },
     ])
 
-    expect(result.coverage).toEqual({ total: 1, matched: 1, failed: 0 })
+    expect(result.coverage).toMatchObject({ total: 1, matched: 1, failed: 0 })
   })
 
   it("no rompe si la petición falla", async () => {
@@ -411,7 +410,7 @@ describe("fetchMetadataFromTMDB", () => {
       { title: "Obsession", year: "2025", tmdbId: 2 },
     ])
 
-    expect(result.coverage).toEqual({ total: 2, matched: 2, failed: 0 })
+    expect(result.coverage).toMatchObject({ total: 2, matched: 2, failed: 0 })
   })
 
   it("cuenta todos los directores y países de producción", async () => {

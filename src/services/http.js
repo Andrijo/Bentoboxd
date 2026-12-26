@@ -23,7 +23,7 @@ function createTimeoutError() {
   return error
 }
 
-function sleep(ms, signal) {
+export function sleep(ms, signal) {
   if (signal?.aborted) {
     return Promise.reject(signal.reason || createAbortError())
   }
@@ -119,6 +119,24 @@ export async function fetchWithRetry(
 
     await sleep(delay, signal)
     attempt += 1
+  }
+}
+
+/**
+ * Reparte las peticiones de una carga larga para no topar con el límite del
+ * proxy. Devuelve una función que espera su turno.
+ * @param {number} perSecond
+ */
+export function createPacer(perSecond) {
+  const interval = 1000 / perSecond
+  let nextTurn = 0
+
+  /** @param {AbortSignal} [signal] */
+  return async function waitTurn(signal) {
+    const now = Date.now()
+    const turn = Math.max(now, nextTurn)
+    nextTurn = turn + interval
+    if (turn > now) await sleep(turn - now, signal)
   }
 }
 

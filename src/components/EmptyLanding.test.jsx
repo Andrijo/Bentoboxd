@@ -44,6 +44,7 @@ describe("EmptyLanding", () => {
     expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
       "Perfiles recientes",
       "Tu Letterboxd, en un dashboard",
+      "Analiza todo tu historial",
     ])
   })
 

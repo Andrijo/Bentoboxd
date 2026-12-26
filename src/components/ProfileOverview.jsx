@@ -46,7 +46,30 @@ function CopyLinkButton({ username }) {
   )
 }
 
-export default function ProfileOverview({ movies, genres = {}, username, loading }) {
+/** De dónde sale el análisis y, si se guardó en este navegador, cómo borrarlo. */
+function ProfileSource({ scope, onForget }) {
+  const t = useMessages()
+
+  return (
+    <p className="rd-overview-scope">
+      {t.overview.sources[scope]}
+      {scope !== "feed" && (
+        <button type="button" className="rd-overview-forget" onClick={onForget}>
+          {t.overview.forget[scope]}
+        </button>
+      )}
+    </p>
+  )
+}
+
+export default function ProfileOverview({
+  movies,
+  genres = {},
+  username,
+  scope = "feed",
+  loading,
+  onForget,
+}) {
   const t = useMessages()
   const stats = computeProfileStats(movies)
   const headline = profileHeadline(stats, genres)
@@ -95,12 +118,14 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
       <div className="rd-overview-head">
         <div className="rd-overview-intro">
           <h2 id="rd-overview-title" className="rd-overview-title">
-            @{username}
+            {username ? `@${username}` : t.overview.importTitle}
           </h2>
-          <p className="rd-overview-scope">{formatFeedScope(stats)}</p>
+          <p className="rd-overview-scope">{formatFeedScope(stats, scope)}</p>
+          <ProfileSource scope={scope} onForget={onForget} />
           {headline && <p className="rd-overview-headline">{headline}</p>}
         </div>
-        <CopyLinkButton username={username} />
+        {/* Un export solo existe en este navegador: el enlace abriría otra cosa. */}
+        {scope !== "export" && <CopyLinkButton username={username} />}
       </div>
 
       <div className="rd-overview-tiles">

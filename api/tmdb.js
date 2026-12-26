@@ -11,9 +11,10 @@ import { rejectIfRateLimited, setApiSecurityHeaders } from "./_lib/apiHeaders.js
 const CACHE_SECONDS = 60 * 60 * 24
 const NOT_FOUND_CACHE_SECONDS = 60 * 60
 
-// Un perfil hace hasta ~100 peticiones (búsqueda + detalles por película);
-// esto deja cargar un par de perfiles por minuto sin cortar a nadie.
-const rateLimit = createRateLimiter({ limit: 240, windowMs: 60_000 })
+// Un perfil hace hasta ~100 peticiones (búsqueda + detalles por película), pero
+// un export importado son miles: el cliente las reparte a 20 por segundo
+// (LONG_LOAD_RATE en src/services/tmdb.js) y aquí queda algo de margen.
+const rateLimit = createRateLimiter({ limit: 1500, windowMs: 60_000 })
 
 export default async function handler(req, res) {
   setApiSecurityHeaders(res)

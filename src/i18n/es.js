@@ -36,7 +36,8 @@ export default {
     moviesOn: (platform) => `Películas en ${platform}`,
     genres: "Géneros",
     directors: "Directores",
-    gameProfile: (username) => `Películas de @${username}`,
+    gameProfile: (username) =>
+      username ? `Películas de @${username}` : "Películas de tu historial",
   },
 
   genres: {
@@ -75,7 +76,7 @@ export default {
       profile: "Perfil",
       watchlist: "Watchlist",
       quiz: "Quiz",
-      "higher-lower": "¿Mayor o menor?",
+      "higher-lower": "Mayor o menor",
     },
     toDarkLabel: "Cambiar a tema oscuro",
     toDarkTitle: "Tema oscuro",
@@ -137,6 +138,7 @@ export default {
   coverage: {
     base: (matched, total) => `Estadísticas basadas en ${matched} de ${movieCount(total)}`,
     failed: (base, failed) => `${base}: TMDB no respondió para ${failed}.`,
+    showUnmatched: (n) => `Ver ${movieCount(n)} sin emparejar en TMDB`,
     panel: (matched, total) => `Datos parciales: ${matched} de ${movieCount(total)}`,
     missing: (base) => `${base}: el resto no aparece en TMDB.`,
   },
@@ -148,7 +150,18 @@ export default {
       harsher: "Más bajo que el público",
       same: "En línea con el público",
     },
-    feedScope: (total) => (total === 1 ? "Última entrada" : `Últimas ${total} entradas`),
+    scopes: {
+      feed: (total) => (total === 1 ? "Última entrada" : `Últimas ${total} entradas`),
+      accumulated: (total) => `${total} entradas acumuladas`,
+      export: (total) => `Historial importado · ${total === 1 ? "1 entrada" : `${total} entradas`}`,
+    },
+    sources: {
+      feed: "Fuente: feed público de Letterboxd",
+      accumulated: "Fuente: feed público y visitas anteriores guardadas en este navegador",
+      export: "Fuente: tu export de Letterboxd, que solo está en este navegador",
+    },
+    forget: { accumulated: "Borrar lo acumulado", export: "Olvidar datos importados" },
+    importTitle: "Tu historial",
     timeWatching: "Tiempo viendo",
     addingRuntimes: "Sumando duraciones…",
     perMovie: (duration) => `${duration} por película`,
@@ -192,6 +205,7 @@ export default {
     summary: "Resumen",
     monthly: "Evolución",
     genres: "Géneros",
+    history: "Historial",
     streaming: "Streaming",
     opinions: "Opiniones",
     directors: "Directores",
@@ -200,9 +214,49 @@ export default {
     countries: "Países",
   },
 
+  loadProgress: {
+    running: (done, total) => `Cargando datos: ${done} de ${movieCount(total)}`,
+    paused: (done, total) => `Carga detenida: ${done} de ${movieCount(total)}`,
+    pause: "Detener",
+    resume: "Continuar",
+  },
+
+  importHistory: {
+    title: "Analiza todo tu historial",
+    lead: "El feed de Letterboxd solo trae las últimas 50 entradas. Tu export las trae todas.",
+    download: "Descarga tus datos en",
+    exportPage: "Letterboxd → Settings → Data",
+    drop: "Suelta aquí el ZIP tal como se descarga. También sirven diary.csv o watched.csv.",
+    choose: "Elegir archivo",
+    reading: "Leyendo…",
+    openSaved: (movies) => `Abrir tu historial (${movies})`,
+    privacy:
+      "El archivo se lee en tu navegador y no se sube. Para completar los datos solo se consultan los títulos y años en TMDB. El historial queda guardado en este navegador hasta que lo borres.",
+    errors: {
+      EXPORT_INVALID:
+        "Este archivo no es un export de Letterboxd. Usa el ZIP completo, diary.csv o watched.csv.",
+      EXPORT_EMPTY: "El export no tiene películas vistas.",
+      ZIP_INVALID: "No se pudo leer el ZIP. Vuelve a descargarlo e inténtalo de nuevo.",
+      ZIP_UNSUPPORTED:
+        "Este navegador no puede leer archivos ZIP. Actualízalo o descomprime el export y usa diary.csv.",
+      UNREADABLE: "No se pudo leer el archivo. Inténtalo de nuevo.",
+    },
+  },
+
+  history: {
+    title: "HISTORIAL",
+    subtitle: "Lo que se ve con más que las últimas entradas",
+    streak: "Racha más larga",
+    days: (n) => `${n} día${n === 1 ? "" : "s"}`,
+    first: "Primera película registrada",
+    reviews: "Reseñas escritas",
+    best: "Mejor calificadas",
+    tags: "Etiquetas más usadas",
+  },
+
   gamesCta: {
-    title: "¿Cuánto conoces estas películas?",
-    lead: "Ponte a prueba con los datos de este perfil.",
+    title: "Pon a prueba tu memoria",
+    lead: "¿Cuánto conoces las películas de este perfil?",
   },
 
   movieViews: {
@@ -214,6 +268,7 @@ export default {
     noMatches: "Ninguna película coincide con estos filtros.",
     rewatched: "Vista otra vez",
     watchedOn: (date) => `Vista el ${date}`,
+    showMore: (n) => `Mostrar ${n} más`,
     showRecent: "Ver solo las recientes",
     showAll: (total) => `Ver todas (${total})`,
     loading: "Cargando películas…",
@@ -223,6 +278,8 @@ export default {
   filters: {
     label: "Filtros de películas",
     release: "Estreno",
+    watched: "Vista en",
+    allHistory: "Todo el historial",
     allFeminine: "Todas",
     allMasculine: "Todos",
     clear: "Quitar filtros",
@@ -242,8 +299,13 @@ export default {
   },
 
   monthly: {
-    title: "EVOLUCIÓN MENSUAL",
+    title: "EVOLUCIÓN",
     subtitle: "Según la fecha en que se vio cada película",
+    period: "Periodo",
+    byYear: "Por año",
+    accumulatedNote:
+      "Puede faltar lo visto entre una visita y otra: Letterboxd solo comparte las entradas recientes.",
+    perYear: "Películas y nota media por año",
     firstMonthNote: (limit) =>
       `El primer mes puede estar incompleto: Letterboxd solo comparte las últimas ${limit} entradas.`,
     notEnough: "Hacen falta entradas fechadas en al menos 2 meses para ver la evolución",
@@ -369,8 +431,8 @@ export default {
   },
 
   highLow: {
-    label: "¿Mayor o menor?",
-    title: "¿MAYOR O MENOR?",
+    label: "Mayor o menor",
+    title: "MAYOR O MENOR",
     category: "Categoría",
     categories: {
       rating: {

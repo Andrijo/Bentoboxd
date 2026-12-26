@@ -62,9 +62,12 @@ export function formatWatchedDate(isoDate) {
   return watchedDateFormat().format(new Date(y, m - 1, d))
 }
 
-/** "Últimas 50 entradas · 3 mar 2026 – 12 may 2026". Sin fechas, solo la cantidad. */
-export function formatFeedScope({ total, firstWatched, lastWatched }) {
-  const entries = getMessages().overview.feedScope(total)
+/**
+ * "Últimas 50 entradas · 3 mar 2026 – 12 may 2026". Sin fechas, solo la cantidad.
+ * `scope`: "feed", "accumulated" o "export" (ver useLetterboxdFeed).
+ */
+export function formatFeedScope({ total, firstWatched, lastWatched }, scope = "feed") {
+  const entries = getMessages().overview.scopes[scope](total)
   const first = formatWatchedDate(firstWatched)
   const last = formatWatchedDate(lastWatched)
   if (!first || !last) return entries

@@ -2,13 +2,15 @@ import { useRef, useState } from "react"
 import { loadFeed } from "../services/letterboxdFeed.js"
 import { useMessages } from "../i18n/index.js"
 
+/** `scope`: "feed", "accumulated" (feed más visitas anteriores) o "export". */
+const NO_PROFILE = { username: null, movies: [], scope: "feed", reviewCount: null }
+
 export function useLetterboxdFeed() {
   const t = useMessages()
-  const [movies, setMovies] = useState([])
+  const [profile, setProfile] = useState(NO_PROFILE)
   const [loading, setLoading] = useState(false)
   const [describeError, setDescribeError] = useState(null)
   const [canRetry, setCanRetry] = useState(false)
-  const [username, setUsername] = useState(null)
   const controllerRef = useRef(null)
 
   /** Devuelve `{ username, movies }`, o null si falló o fue reemplazada. */
@@ -34,8 +36,7 @@ export function useLetterboxdFeed() {
     }
 
     // Lo anterior sigue en pantalla hasta tener un feed válido que lo reemplace.
-    setUsername(result.username)
-    setMovies(result.movies)
+    setProfile({ ...NO_PROFILE, ...result })
     return result
   }
 
@@ -47,22 +48,27 @@ export function useLetterboxdFeed() {
 
   const resetFeed = () => {
     cancelFeed()
-    setMovies([])
-    setUsername(null)
+    setProfile(NO_PROFILE)
+    setDescribeError(null)
+  }
+
+  /** Muestra un export ya leído en lugar de un feed. */
+  const openImport = (imported) => {
+    cancelFeed()
+    setProfile({ ...imported, scope: "export" })
     setDescribeError(null)
   }
 
   const error = describeError ? describeError(t) : null
 
   return {
-    movies,
+    ...profile,
     loading,
     error,
     canRetry,
-    username,
     fetchMovies,
     cancelFeed,
     resetFeed,
-    setMovies,
+    openImport,
   }
 }

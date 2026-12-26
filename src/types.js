@@ -17,6 +17,7 @@
  * @property {string | null} watchedDate AAAA-MM-DD.
  * @property {boolean} liked
  * @property {boolean} rewatch
+ * @property {string[]} [tags] Solo en el export.
  * @property {string[]} [genres]
  * @property {string[]} [directors]
  * @property {string[]} [actors]
@@ -31,6 +32,7 @@
  * @property {number | null} queryYear
  * @property {number} tmdbId
  * @property {string | null} titleEs
+ * @property {string | null} poster
  * @property {string[]} genres
  * @property {string[]} directors
  * @property {string[]} actors

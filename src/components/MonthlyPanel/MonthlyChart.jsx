@@ -28,16 +28,20 @@ function lineSegments(months) {
   return segments.filter((segment) => segment.length > 1)
 }
 
+const isYear = (key) => key.length === 4
+const periodName = (key) => (isYear(key) ? key : formatMonthYear(key))
+const axisLabel = (key) => (isYear(key) ? key : formatMonth(key))
+
 function monthSummary({ monthly }, { key, count, average }) {
   const rating = average === null ? monthly.noRating : monthly.averageRating(average.toFixed(1))
-  return `${formatMonthYear(key)}: ${formatMovieCount(count)}, ${rating}`
+  return `${periodName(key)}: ${formatMovieCount(count)}, ${rating}`
 }
 
 /**
- * Dos gráficos alineados por mes, no uno de doble eje: películas y nota tienen
+ * Dos gráficos alineados por mes (o por año), no uno de doble eje: películas y nota tienen
  * escalas distintas. Cada columna es un botón que comparte una sola lectura.
  */
-export default function MonthlyChart({ months }) {
+export default function MonthlyChart({ months, label }) {
   const t = useMessages()
   const [activeKey, setActiveKey] = useState(null)
   const lastIndex = months.length - 1
@@ -54,7 +58,7 @@ export default function MonthlyChart({ months }) {
           {formatMovieCount(active.count)}
           {active.average !== null && ` · ${active.average.toFixed(1)}★`}
         </span>
-        <span>{formatMonthYear(active.key)}</span>
+        <span>{periodName(active.key)}</span>
       </figcaption>
 
       <div className="rd-monthly-plot">
@@ -126,13 +130,13 @@ export default function MonthlyChart({ months }) {
           <div className="rd-monthly-axis">
             {months.map((month, i) => (
               <span key={month.key}>
-                {(lastIndex - i) % labelEvery === 0 ? formatMonth(month.key) : ""}
+                {(lastIndex - i) % labelEvery === 0 ? axisLabel(month.key) : ""}
               </span>
             ))}
           </div>
         </div>
 
-        <div role="group" aria-label={t.monthly.perMonth} className="rd-monthly-hits">
+        <div role="group" aria-label={label} className="rd-monthly-hits">
           {months.map((month) => (
             <button
               key={month.key}

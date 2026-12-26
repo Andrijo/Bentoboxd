@@ -1,7 +1,5 @@
 import { setLanguage, useLanguage, useMessages } from "../i18n/index.js"
 
-const TABS = ["profile", "watchlist", "quiz", "higher-lower"]
-
 const tabBase = {
   height: "36px",
   padding: "0 16px",
@@ -19,7 +17,7 @@ const tabBase = {
 
 export default function AppHeader({
   page,
-  showTabs,
+  tabs,
   theme,
   onNavigate,
   onPreload,
@@ -57,13 +55,13 @@ export default function AppHeader({
       </h1>
 
       <div className="rd-header-actions">
-        {showTabs && (
+        {tabs.length > 0 && (
           <nav
             aria-label={t.header.sections}
             className="rd-header-nav"
             style={{ display: "flex", gap: "12px", flex: 1 }}
           >
-            {TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = page === tab
               return (
                 <button

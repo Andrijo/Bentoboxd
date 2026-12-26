@@ -1,3 +1,4 @@
+import { accumulateHistory } from "./feedHistory.js"
 import {
   buildRssUrl,
   extractPoster,
@@ -125,12 +126,18 @@ async function requestFeed(input, signal) {
 
   const movies = parseFeed(await res.text())
   if (movies.length === 0) throw permanentError((m) => m.feedErrors.empty(username))
-  return { username, movies }
+
+  const history = await accumulateHistory(username, movies)
+  return {
+    username,
+    movies: history,
+    scope: history.length > movies.length ? "accumulated" : "feed",
+  }
 }
 
 /**
- * Carga el feed de un perfil. No lanza: devuelve `{ username, movies }` o
- * `{ describeError, retryable }`, con el aviso listo para mostrarse.
+ * Carga el feed de un perfil. No lanza: devuelve `{ username, movies, scope }`
+ * o `{ describeError, retryable }`, con el aviso listo para mostrarse.
  *
  * @param {string} input Usuario o URL de perfil.
  * @param {AbortSignal} signal

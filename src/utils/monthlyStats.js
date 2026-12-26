@@ -1,6 +1,9 @@
 /** Un diario espaciado no debe dejar columnas demasiado angostas para tocarlas. */
 export const MAX_MONTHS = 24
 
+/** A partir de aquí se lee mejor por año. */
+export const LONG_RANGE_MONTHS = 18
+
 const pad = (month) => String(month).padStart(2, "0")
 
 /** Meses de `first` a `last` ("AAAA-MM"), ambos incluidos. */
@@ -20,6 +23,42 @@ function monthRange(first, last) {
   return months
 }
 
+/** Años de `first` a `last` ("AAAA"), ambos incluidos. */
+function yearRange(first, last) {
+  return Array.from({ length: Number(last) - Number(first) + 1 }, (_, i) =>
+    String(Number(first) + i),
+  )
+}
+
+/** Cuenta y nota media por los primeros `keyLength` caracteres de `watchedDate`. */
+function computeStats(movies, keyLength, range) {
+  const periods = new Map()
+
+  for (const { watchedDate, rating } of movies) {
+    if (!watchedDate) continue
+    const key = watchedDate.slice(0, keyLength)
+    const period = periods.get(key) || { count: 0, ratings: [] }
+    period.count += 1
+    if (rating) period.ratings.push(rating)
+    periods.set(key, period)
+  }
+
+  if (periods.size === 0) return []
+
+  const keys = [...periods.keys()].sort()
+
+  return range(keys[0], keys[keys.length - 1])
+    .slice(-MAX_MONTHS)
+    .map((key) => {
+      const { count = 0, ratings = [] } = periods.get(key) || {}
+      return {
+        key,
+        count,
+        average: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
+      }
+    })
+}
+
 /**
  * Películas y nota media de cada mes según `watchedDate`, incluidos los meses
  * sin películas. `average` es null si en ese mes nada tiene calificación.
@@ -27,29 +66,13 @@ function monthRange(first, last) {
  * @param {import("../types.js").Movie[]} movies
  */
 export function computeMonthlyStats(movies) {
-  const byMonth = new Map()
+  return computeStats(movies, "AAAA-MM".length, monthRange)
+}
 
-  for (const { watchedDate, rating } of movies) {
-    if (!watchedDate) continue
-    const key = watchedDate.slice(0, 7)
-    const month = byMonth.get(key) || { count: 0, ratings: [] }
-    month.count += 1
-    if (rating) month.ratings.push(rating)
-    byMonth.set(key, month)
-  }
-
-  if (byMonth.size === 0) return []
-
-  const keys = [...byMonth.keys()].sort()
-
-  return monthRange(keys[0], keys[keys.length - 1])
-    .slice(-MAX_MONTHS)
-    .map((key) => {
-      const { count = 0, ratings = [] } = byMonth.get(key) || {}
-      return {
-        key,
-        count,
-        average: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
-      }
-    })
+/**
+ * Lo mismo por año.
+ * @param {import("../types.js").Movie[]} movies
+ */
+export function computeYearlyStats(movies) {
+  return computeStats(movies, "AAAA".length, yearRange)
 }

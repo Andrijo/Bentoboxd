@@ -1,3 +1,4 @@
+import YearSelect from "./YearSelect.jsx"
 import { NO_FILTERS, filterOptions } from "../utils/movieFilters.js"
 import { useMessages } from "../i18n/index.js"
 
@@ -15,8 +16,8 @@ function FilterSelect({ label, allLabel, value, onChange, children }) {
 
 export default function MovieFilters({ movies, filters, onChange }) {
   const t = useMessages()
-  const { ratings, years } = filterOptions(movies)
-  const active = filters.liked || filters.rating || filters.year
+  const { ratings, years, watchedYears } = filterOptions(movies)
+  const active = filters.liked || filters.rating || filters.year || filters.watchedYear
 
   return (
     <div role="group" aria-label={t.filters.label} className="rd-movie-filters">
@@ -42,18 +43,23 @@ export default function MovieFilters({ movies, filters, onChange }) {
         ))}
       </FilterSelect>
 
-      <FilterSelect
+      <YearSelect
         label={t.filters.release}
         allLabel={t.filters.allMasculine}
+        years={years}
         value={filters.year}
         onChange={(year) => onChange({ ...filters, year })}
-      >
-        {years.map((year) => (
-          <option key={year} value={year}>
-            {year}
-          </option>
-        ))}
-      </FilterSelect>
+      />
+
+      {watchedYears.length > 1 && (
+        <YearSelect
+          label={t.filters.watched}
+          allLabel={t.filters.allMasculine}
+          years={watchedYears}
+          value={filters.watchedYear}
+          onChange={(watchedYear) => onChange({ ...filters, watchedYear })}
+        />
+      )}
 
       {active && (
         <button type="button" className="rd-btn-outline" onClick={() => onChange(NO_FILTERS)}>

@@ -252,9 +252,9 @@ describe("App", () => {
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent)
 
-    expect(titles.filter((title) => /^[A-ZÉÍÓ ]+$|conoces/.test(title))).toEqual([
+    expect(titles.filter((title) => /^[A-ZÉÍÓ ]+$|memoria/.test(title))).toEqual([
       "RESUMEN",
-      "EVOLUCIÓN MENSUAL",
+      "EVOLUCIÓN",
       "TOP GÉNEROS",
       "OPINIONES IMPOPULARES",
       "MEJOR CALIFICADOS",
@@ -262,7 +262,7 @@ describe("App", () => {
       "TOP DIRECTORES",
       "TOP REPARTO",
       "STREAMING",
-      "¿Cuánto conoces estas películas?",
+      "Pon a prueba tu memoria",
     ])
   })
 
@@ -283,7 +283,7 @@ describe("App", () => {
     render(<App />)
     search("user")
 
-    const cta = await screen.findByRole("region", { name: "¿Cuánto conoces estas películas?" })
+    const cta = await screen.findByRole("region", { name: "Pon a prueba tu memoria" })
     fireEvent.click(within(cta).getByRole("button", { name: "Quiz" }))
 
     expect(window.location.hash).toBe("#quiz")

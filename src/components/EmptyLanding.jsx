@@ -1,3 +1,4 @@
+import ImportHistory from "./ImportHistory.jsx"
 import RecentProfiles from "./RecentProfiles.jsx"
 import { useMessages } from "../i18n/index.js"
 
@@ -31,11 +32,14 @@ export default function EmptyLanding({
   recentProfiles,
   onProfileSelect,
   onProfileRemove,
+  savedImport,
+  onImport,
+  onOpenSavedImport,
 }) {
   const t = useMessages()
   if (loading || movies.length > 0) return null
 
-  // Con error solo quedan los recientes: el aviso ya ocupa el lugar del mensaje.
+  // Con error sobra la explicación: el aviso ya ocupa el lugar del mensaje.
   return (
     <div className="rd-landing">
       {/* Lo más probable para quien vuelve: junto al buscador. */}
@@ -65,6 +69,12 @@ export default function EmptyLanding({
           </button>
         </>
       )}
+
+      <ImportHistory
+        savedImport={savedImport}
+        onImport={onImport}
+        onOpenSaved={onOpenSavedImport}
+      />
     </div>
   )
 }

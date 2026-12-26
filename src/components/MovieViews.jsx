@@ -8,7 +8,7 @@ import { generateBentoLayout, VISIBLE_MOVIES } from "./BentoGrid/bentoPatterns.j
 import { useGridColumns, rowHeight } from "../hooks/useGridColumns.js"
 import { formatWatchedDate } from "../utils/formatters.js"
 import { NO_FILTERS, filterMovies } from "../utils/movieFilters.js"
-import { MOVIE_VIEWS } from "../constants/movieViews.js"
+import { MOVIE_PAGE_SIZE, MOVIE_VIEWS } from "../constants/movieViews.js"
 import { useMessages } from "../i18n/index.js"
 import { staggerDelay } from "../utils/stagger.js"
 
@@ -16,14 +16,21 @@ export default function MovieViews({ movies: allMovies, movieViewMode, onViewMod
   const t = useMessages()
   const [showAll, setShowAll] = useState(false)
   const [filters, setFilters] = useState(NO_FILTERS)
+  const [limit, setLimit] = useState(MOVIE_PAGE_SIZE)
   const listTopRef = useRef(null)
   const canShowAll = allMovies.length > VISIBLE_MOVIES
-  const movies = showAll ? filterMovies(allMovies, filters) : allMovies.slice(0, VISIBLE_MOVIES)
+  const matching = showAll ? filterMovies(allMovies, filters) : allMovies
+  const movies = matching.slice(0, showAll ? limit : VISIBLE_MOVIES)
   const [gridRef, columns, compact] = useGridColumns()
+
+  const changeFilters = (next) => {
+    setFilters(next)
+    setLimit(MOVIE_PAGE_SIZE)
+  }
 
   const showRecent = () => {
     setShowAll(false)
-    setFilters(NO_FILTERS)
+    changeFilters(NO_FILTERS)
     listTopRef.current?.scrollIntoView()
   }
 
@@ -52,7 +59,7 @@ export default function MovieViews({ movies: allMovies, movieViewMode, onViewMod
           }}
         >
           {showAll
-            ? t.movieViews.filteredCount(movies.length, allMovies.length)
+            ? t.movieViews.filteredCount(matching.length, allMovies.length)
             : t.movieViews.recentCount(movies.length, allMovies.length)}
         </div>
 
@@ -64,7 +71,7 @@ export default function MovieViews({ movies: allMovies, movieViewMode, onViewMod
         />
       </div>
 
-      {showAll && <MovieFilters movies={allMovies} filters={filters} onChange={setFilters} />}
+      {showAll && <MovieFilters movies={allMovies} filters={filters} onChange={changeFilters} />}
 
       {movies.length === 0 && <p className="rd-movies-empty">{t.movieViews.noMatches}</p>}
 
@@ -79,7 +86,12 @@ export default function MovieViews({ movies: allMovies, movieViewMode, onViewMod
           }}
         >
           {movies.map((movie, i) => (
-            <MovieCard key={movie.link} movie={movie} size={bentoLayout.sizes[i] || 1} index={i} />
+            <MovieCard
+              key={`${movie.link}::${movie.watchedDate}`}
+              movie={movie}
+              size={bentoLayout.sizes[i] || 1}
+              index={i}
+            />
           ))}
         </div>
       )}
@@ -91,7 +103,7 @@ export default function MovieViews({ movies: allMovies, movieViewMode, onViewMod
               href={movie.link}
               target="_blank"
               rel="noopener noreferrer"
-              key={movie.link}
+              key={`${movie.link}::${movie.watchedDate}`}
               className="rd-timeline-row"
               style={{
                 textDecoration: "none",
@@ -237,6 +249,15 @@ export default function MovieViews({ movies: allMovies, movieViewMode, onViewMod
 
       {canShowAll && (
         <div className="rd-movies-more">
+          {showAll && movies.length < matching.length && (
+            <button
+              type="button"
+              className="rd-btn-outline"
+              onClick={() => setLimit((shown) => shown + MOVIE_PAGE_SIZE)}
+            >
+              {t.movieViews.showMore(Math.min(MOVIE_PAGE_SIZE, matching.length - movies.length))}
+            </button>
+          )}
           <button
             type="button"
             className="rd-btn-outline"

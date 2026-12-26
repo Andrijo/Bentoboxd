@@ -87,4 +87,36 @@ describe("useTMDBMetadata", () => {
     unmount()
     expect(signals[1].aborted).toBe(true)
   })
+
+  it("publica avances y al detenerse conserva lo cargado", async () => {
+    let options
+    fetchMetadataFromTMDB.mockImplementation((_, received) => {
+      options = received
+      return new Promise((_resolve, reject) => {
+        received.signal.addEventListener("abort", () => reject(abortError()))
+      })
+    })
+    const { result } = renderHook(() => useTMDBMetadata())
+
+    act(() => {
+      result.current.fetchMetadata(["A", "B"])
+    })
+    const progress = { done: 1, total: 2 }
+    act(() => options.onProgress({ ...EMPTY_METADATA, genres: { drama: 1 }, progress }))
+    expect(result.current).toMatchObject({ loading: true, progress, genres: { drama: 1 } })
+
+    await act(async () => result.current.pauseMetadata())
+    expect(result.current).toMatchObject({ loading: false, progress, error: null })
+    expect(result.current.genres).toEqual({ drama: 1 })
+
+    // Un avance rezagado ya no cuenta.
+    act(() => options.onProgress({ ...EMPTY_METADATA, progress: { done: 2, total: 2 } }))
+    expect(result.current.progress).toEqual(progress)
+
+    fetchMetadataFromTMDB.mockResolvedValue({ ...EMPTY_METADATA, genres: { drama: 2 } })
+    await act(async () => {
+      await result.current.fetchMetadata(["A", "B"])
+    })
+    expect(result.current).toMatchObject({ loading: false, progress: null, genres: { drama: 2 } })
+  })
 })

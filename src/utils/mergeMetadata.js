@@ -34,6 +34,8 @@ export function mergeMetadata(movies, results) {
     const item = findMetadata(movie)
     return {
       ...movie,
+      // El export no trae pósters.
+      poster: movie.poster || item?.poster || null,
       titleEs: item?.titleEs || null,
       platforms: item?.platforms || [],
       genres: item?.genres || [],

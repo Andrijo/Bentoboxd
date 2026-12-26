@@ -7,9 +7,13 @@ const NODE_TESTS = [
   "api/**/*.test.js",
   "src/constants/*.test.js",
   "src/services/letterboxd.test.js",
+  "src/services/letterboxdExport.test.js",
+  "src/services/feedHistory.test.js",
+  "src/utils/csv.test.js",
+  "src/utils/zip.test.js",
   "src/components/BentoGrid/bentoPatterns.test.js",
   "src/components/Quiz/quizQuestions.test.js",
-  "src/utils/{divergences,highLowDeck,monthlyStats,profileStats,shuffle,stagger,topDirectors,topRated}.test.js",
+  "src/utils/{divergences,highLowDeck,historyStats,monthlyStats,profileStats,shuffle,stagger,topDirectors,topRated}.test.js",
 ]
 
 export default defineConfig({

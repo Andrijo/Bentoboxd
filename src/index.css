@@ -262,8 +262,135 @@ input:focus-visible {
   margin-top: 6px;
 }
 .rd-coverage-note {
+  margin: 16px var(--gutter) 16px;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+.rd-coverage-unmatched {
   margin: 0 var(--gutter) 16px;
   font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+.rd-coverage-unmatched summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.rd-coverage-unmatched ul {
+  max-height: 240px;
+  margin-top: 8px;
+  padding-left: 20px;
+  overflow-y: auto;
+}
+.rd-load-progress {
+  margin: 16px var(--gutter) 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: var(--fs-xs);
+  color: var(--c-text);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
+  border-radius: var(--radius-md);
+}
+.rd-load-progress progress {
+  flex: 1 1 160px;
+  height: 6px;
+  accent-color: var(--c-text-bright);
+}
+.rd-history-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.rd-history-heading {
+  margin: 24px 0 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text-bright);
+}
+.rd-history-best {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 0 24px;
+  list-style: none;
+  font-size: var(--fs-xs);
+}
+.rd-history-best a {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--c-text);
+  text-decoration: none;
+  border-bottom: 1px solid rgb(var(--fg-rgb) / 0.06);
+}
+.rd-history-best a:hover {
+  color: var(--c-text-bright);
+}
+.rd-history-tags {
+  justify-content: flex-start;
+  margin-top: 0;
+}
+.rd-overview-forget {
+  margin-left: 8px;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--c-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rd-overview-forget:hover {
+  color: var(--c-text-bright);
+}
+.rd-game-year {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+.rd-import {
+  width: 100%;
+  max-width: 640px;
+  margin-top: 32px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--c-text);
+  border: 1px dashed rgb(var(--fg-rgb) / 0.3);
+  border-radius: var(--radius-lg);
+}
+.rd-import[data-dragging] {
+  border-color: var(--c-text-bright);
+  background: rgb(var(--fg-rgb) / 0.05);
+}
+.rd-import ol {
+  padding-left: 20px;
+  text-align: left;
+}
+.rd-import a {
+  color: var(--c-text-bright);
+}
+.rd-import .rd-btn-solid {
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xs);
+}
+.rd-import-picker:focus-within {
+  outline: 2px solid var(--c-text-bright);
+  outline-offset: 2px;
+}
+.rd-import-error {
+  color: var(--c-text-bright);
+}
+.rd-import-privacy {
   color: var(--c-text-muted);
 }
 .rd-panel-title {
@@ -1169,7 +1296,10 @@ input:focus-visible {
 }
 .rd-movies-more {
   margin-top: 24px;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 .rd-monthly-readout {
   display: flex;
@@ -1529,8 +1659,8 @@ input:focus-visible {
   }
   /* Las 4 pestañas en una fila aun a 360px ("Higher or Lower" es la más larga). */
   .rd-tab {
-    padding: 0 6px !important;
-    letter-spacing: 1px !important;
+    padding: 0 4px !important;
+    letter-spacing: 0 !important;
     flex-basis: auto !important;
   }
   .rd-search-btn {

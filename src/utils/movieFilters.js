@@ -1,14 +1,15 @@
 import { getMessages } from "../i18n/index.js"
+import { watchedIn, watchedYears } from "./watchedYears.js"
 
 const UNRATED = "unrated"
 
-export const NO_FILTERS = { liked: false, rating: "", year: "" }
+export const NO_FILTERS = { liked: false, rating: "", year: "", watchedYear: "" }
 
 const movieKey = (movie) => movie.tmdbId ?? `${movie.title}::${movie.year}`
 const ratingKey = (movie) => (movie.rating ? String(movie.rating) : UNRATED)
 
-export function filterMovies(movies, { liked, rating, year }) {
-  return movies.filter(
+export function filterMovies(movies, { liked, rating, year, watchedYear }) {
+  return watchedIn(movies, watchedYear).filter(
     (movie) =>
       (!liked || movie.liked) &&
       (!rating || ratingKey(movie) === rating) &&
@@ -25,7 +26,7 @@ export function filterOptions(movies) {
 
   const years = [...new Set(movies.map((m) => m.year).filter(Boolean))].sort((a, b) => b - a)
 
-  return { ratings, years }
+  return { ratings, years, watchedYears: watchedYears(movies) }
 }
 
 /**

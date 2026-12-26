@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { useActiveSection } from "../hooks/useActiveSection.js"
 import { useMessages } from "../i18n/index.js"
 
-// En el orden de la página. `tmdb`: solo existe con datos de TMDB.
+// En el orden de la página. `tmdb`: solo existe con datos de TMDB; `history`, con
+// más historial que el del feed.
 const GROUPS = [
   {
     key: "overview",
@@ -10,6 +11,7 @@ const GROUPS = [
       { id: "rd-panel-resumen", key: "summary" },
       { id: "rd-panel-evolucion", key: "monthly" },
       { id: "rd-panel-generos", key: "genres", tmdb: true },
+      { id: "rd-panel-historial", key: "history", history: true },
     ],
   },
   { key: "movies", sections: [{ id: "rd-section-peliculas", key: "movies" }] },
@@ -53,14 +55,16 @@ function hiddenEdges({ scrollLeft, scrollWidth, clientWidth }) {
   }
 }
 
-export default function SectionNav({ showTmdbSections }) {
+export default function SectionNav({ showTmdbSections, showHistory = false }) {
   const t = useMessages()
   const bandRef = useRef(null)
   const [edges, setEdges] = useState({ start: false, end: false })
 
   const groups = GROUPS.map((group) => ({
     ...group,
-    sections: group.sections.filter(({ tmdb }) => showTmdbSections || !tmdb),
+    sections: group.sections.filter(
+      ({ tmdb, history }) => (showTmdbSections || !tmdb) && (showHistory || !history),
+    ),
   })).filter(({ sections }) => sections.length > 0)
   const [active, setChosen] = useActiveSection(
     groups.flatMap(({ sections }) => sections.map(({ id }) => id)),
@@ -76,7 +80,7 @@ export default function SectionNav({ showTmdbSections }) {
       band.removeEventListener("scroll", measure)
       window.removeEventListener("resize", measure)
     }
-  }, [t, showTmdbSections])
+  }, [t, showTmdbSections, showHistory])
 
   // Solo desplaza la banda: scrollIntoView movería también la página.
   useEffect(() => {
