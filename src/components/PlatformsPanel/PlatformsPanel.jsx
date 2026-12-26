@@ -2,7 +2,7 @@ import { useState } from "react"
 import { PanelSkeleton } from "../Skeleton.jsx"
 import Panel from "../Panel/Panel.jsx"
 import MovieDrilldown from "../MovieDrilldown.jsx"
-import { formatMovieCount } from "../../utils/formatters.js"
+import PlatformTile from "./PlatformTile.jsx"
 import { moviesWith } from "../../utils/movieFilters.js"
 import { useMessages } from "../../i18n/index.js"
 
@@ -45,28 +45,14 @@ export default function PlatformsPanel({ platformsData, movies, loading }) {
             gap: "12px",
           }}>
             {topPlatforms.map(([name, count]) => (
-              <button key={name}
-                type="button"
-                aria-pressed={selectedPlatform === name}
+              <PlatformTile
+                key={name}
+                name={name}
+                logo={logos[name]}
+                count={count}
+                selected={selectedPlatform === name}
                 onClick={() => setSelectedPlatform((p) => (p === name ? null : name))}
-                style={{
-                  font: "inherit", color: "inherit", textAlign: "left",
-                  display: "flex", alignItems: "center", gap: "12px",
-                  background: selectedPlatform === name ? "rgb(var(--fg-rgb) / 0.06)" : "var(--c-inset-strong)",
-                  padding: "10px", borderRadius: "var(--radius-md)",
-                  border: `1px solid ${selectedPlatform === name ? "rgb(var(--fg-rgb) / 0.3)" : "rgb(var(--fg-rgb) / 0.05)"}`,
-                  cursor: "pointer", transition: "background 0.2s, border-color 0.2s",
-                }}>
-                <img src={logos[name]} alt=""
-                  loading="lazy" decoding="async"
-                  style={{ width: "30px", height: "30px", borderRadius: "var(--radius-sm)", border: "1px solid rgb(var(--fg-rgb) / 0.1)" }} />
-                <div style={{ overflow: "hidden" }}>
-                  <div style={{ fontSize: "var(--fs-xs)", color: "var(--c-text)", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {name}
-                  </div>
-                  <div style={{ fontSize: "var(--fs-xs)", color: "var(--c-text-muted)" }}>{formatMovieCount(count)}</div>
-                </div>
-              </button>
+              />
             ))}
           </div>
 

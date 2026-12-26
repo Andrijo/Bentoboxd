@@ -1,6 +1,6 @@
 import { setLanguage, useLanguage, useMessages } from "../i18n/index.js"
 
-const TABS = ["profile", "quiz", "higher-lower"]
+const TABS = ["profile", "watchlist", "quiz", "higher-lower"]
 
 const tabBase = {
   height: "36px",

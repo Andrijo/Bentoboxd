@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react"
 import HighLowGame from "./HighLowGame.jsx"
 import Quiz from "./components/Quiz/Quiz.jsx"
+import WatchlistPage from "./components/WatchlistPage/WatchlistPage.jsx"
 import AppHeader from "./components/AppHeader.jsx"
 import AppFooter from "./components/AppFooter.jsx"
 import SearchSection from "./components/SearchSection.jsx"
@@ -319,6 +320,12 @@ export default function App() {
           onProfileRemove={removeRecentProfile}
         />
       </div>
+
+      {hasMovies && (
+        <KeepAlive key={`watchlist:${username}`} active={page === "watchlist"}>
+          <WatchlistPage username={username} profileLoading={metaLoading} />
+        </KeepAlive>
+      )}
 
       {/* Las partidas se conservan entre pestañas y se reinician por perfil. */}
       {hasMovies && (

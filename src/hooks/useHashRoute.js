@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 
 /** Páginas con hash propio; cualquier otro hash es el perfil. */
-const PAGES = ["quiz", "higher-lower"]
+const PAGES = ["watchlist", "quiz", "higher-lower"]
 
 function readPage() {
   const hash = window.location.hash.slice(1)

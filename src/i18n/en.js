@@ -71,7 +71,7 @@ export default {
   header: {
     home: "Bentoboxd, back to start",
     sections: "Sections",
-    tabs: { profile: "Profile", quiz: "Quiz", "higher-lower": "Higher or Lower" },
+    tabs: { profile: "Profile", watchlist: "Watchlist", quiz: "Quiz", "higher-lower": "Higher or Lower" },
     toDarkLabel: "Switch to dark theme",
     toDarkTitle: "Dark theme",
     toLightLabel: "Switch to light theme",
@@ -277,6 +277,31 @@ export default {
     clearFilter: "Clear filter",
     loading: "Looking for platforms…",
     empty: "None of these films are on subscription streaming in Mexico",
+  },
+
+  watchlist: {
+    title: "WATCHLIST",
+    subtitle: "Subscription streaming in Mexico · Data from JustWatch",
+    loadingList: "Reading the watchlist…",
+    progress: (done, total) => `Looking for platforms: ${done} of ${total}`,
+    summary: (available, total) => `${available} of ${movieCount(total)} on streaming`,
+    platforms: "Platforms",
+    showAllPlatforms: (n) => `Show all ${n} platforms`,
+    showTopPlatforms: "Show top platforms only",
+    filterLabel: "Watchlist films",
+    filters: { available: "On streaming", unavailable: "Not streaming", all: "All" },
+    noStreaming: "Not streaming",
+    searchOnNetflix: "Search on Netflix",
+    searchTitleOnNetflix: (title) => `Search on Netflix: ${title}`,
+    missing: "Not listed on TMDB",
+    failed: "No response from TMDB",
+    failedCount: (n) => `TMDB didn't respond for ${movieCount(n)}.`,
+    noMatches: "No films in this group.",
+    empty: (user) => `@${user}'s watchlist is empty or not public.`,
+    errors: {
+      notFound: (user) => `We couldn't find @${user}'s watchlist. It may not be public.`,
+      upstream: () => "We couldn't read the watchlist from Letterboxd. Try again in a few minutes.",
+    },
   },
 
   opinionsPanel: {

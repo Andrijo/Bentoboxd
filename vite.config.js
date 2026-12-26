@@ -2,8 +2,26 @@ import { defineConfig } from "vitest/config"
 import { loadEnv } from "vite"
 import react from "@vitejs/plugin-react"
 import { buildTmdbUpstreamUrl } from "./api/_lib/tmdbUpstream.js"
+import { resolveAvailability } from "./api/_lib/availability.js"
+import { fetchWatchlistPage } from "./api/_lib/watchlistPage.js"
 
 const TMDB_PROXY_PREFIX = "/api/tmdb"
+
+function sendJson(res, { status, body }) {
+  res.statusCode = status
+  res.setHeader("Content-Type", "application/json")
+  res.end(JSON.stringify(body))
+}
+
+async function readJson(req) {
+  const chunks = []
+  for await (const chunk of req) chunks.push(chunk)
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"))
+  } catch {
+    return null
+  }
+}
 
 export default defineConfig(({ mode }) => {
   // Prefijo "" carga todas las variables, pero solo aquí (Node): no llegan al
@@ -33,8 +51,22 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  const serveWatchlist = {
+    name: "serve-watchlist",
+    configureServer(server) {
+      server.middlewares.use("/api/watchlist", async (req, res) => {
+        const { searchParams } = new URL(req.originalUrl, "http://localhost")
+        sendJson(res, await fetchWatchlistPage(Object.fromEntries(searchParams)))
+      })
+      server.middlewares.use("/api/availability", async (req, res) => {
+        const payload = await readJson(req)
+        sendJson(res, await resolveAvailability(payload, env.TMDB_API_KEY))
+      })
+    },
+  }
+
   return {
-    plugins: [react(), rejectDisallowedTmdb],
+    plugins: [react(), rejectDisallowedTmdb, serveWatchlist],
     server: {
       proxy: {
         "/rss-proxy": {
