@@ -1,13 +1,12 @@
-import { useMemo } from "react"
 import MonthlyChart from "./MonthlyChart.jsx"
 import Panel from "../Panel/Panel.jsx"
-import { FEED_LIMIT } from "../../hooks/useLetterboxdFeed.js"
+import { FEED_LIMIT } from "../../services/letterboxdFeed.js"
 import { computeMonthlyStats } from "../../utils/monthlyStats.js"
 import { useMessages } from "../../i18n/index.js"
 
 export default function MonthlyPanel({ movies }) {
   const t = useMessages()
-  const months = useMemo(() => computeMonthlyStats(movies), [movies])
+  const months = computeMonthlyStats(movies)
   const hasTrend = months.length > 1
 
   return (

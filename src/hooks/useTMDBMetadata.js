@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from "react"
+import { useEffect, useReducer, useRef } from "react"
 import { fetchMetadataFromTMDB } from "../services/tmdb.js"
 import { useMessages } from "../i18n/index.js"
 
@@ -35,6 +35,16 @@ function reducer(state, action) {
   }
 }
 
+/** No lanza: un hook con try/finally queda fuera del React Compiler. */
+async function loadMetadata(movies, signal) {
+  try {
+    return { metadata: await fetchMetadataFromTMDB(movies, { signal }) }
+  } catch (error) {
+    if (error.name !== "AbortError") console.error(error)
+    return { metadata: null }
+  }
+}
+
 export function useTMDBMetadata() {
   const t = useMessages()
   const [{ data, loading, failed }, dispatch] = useReducer(reducer, INITIAL_STATE)
@@ -49,7 +59,7 @@ export function useTMDBMetadata() {
     [],
   )
 
-  const fetchMetadata = useCallback(async (movies) => {
+  const fetchMetadata = async (movies) => {
     if (!movies?.length) return null
 
     // Cancela una carga anterior antes de empezar la nueva.
@@ -58,27 +68,20 @@ export function useTMDBMetadata() {
     controllerRef.current = controller
     dispatch({ type: "start" })
 
-    try {
-      const metadata = await fetchMetadataFromTMDB(movies, { signal: controller.signal })
-      // Solo la petición vigente escribe en el estado.
-      if (controllerRef.current !== controller) return null
-      dispatch({ type: "success", metadata })
-      return metadata
-    } catch (error) {
-      if (controllerRef.current !== controller || error.name === "AbortError") return null
-      console.error(error)
-      dispatch({ type: "fail" })
-      return null
-    } finally {
-      if (controllerRef.current === controller) controllerRef.current = null
-    }
-  }, [])
+    const { metadata } = await loadMetadata(movies, controller.signal)
+    // Solo la petición vigente escribe en el estado.
+    if (controllerRef.current !== controller) return null
+    controllerRef.current = null
 
-  const resetMetadata = useCallback(() => {
+    dispatch(metadata ? { type: "success", metadata } : { type: "fail" })
+    return metadata
+  }
+
+  const resetMetadata = () => {
     controllerRef.current?.abort()
     controllerRef.current = null
     dispatch({ type: "reset" })
-  }, [])
+  }
 
   return { ...data, loading, error: failed ? t.tmdbError : null, fetchMetadata, resetMetadata }
 }

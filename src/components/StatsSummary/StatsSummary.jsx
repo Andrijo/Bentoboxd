@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import RatingHistogram from "./RatingHistogram.jsx"
 import StatTile from "./StatTile.jsx"
 import { computeProfileStats } from "../../utils/profileStats.js"
@@ -8,7 +7,7 @@ import { useMessages } from "../../i18n/index.js"
 
 export default function StatsSummary({ movies }) {
   const t = useMessages()
-  const stats = useMemo(() => computeProfileStats(movies), [movies])
+  const stats = computeProfileStats(movies)
   if (stats.total === 0) return null
 
   const from = formatWatchedDate(stats.firstWatched)

@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import { PanelSkeleton } from "../Skeleton.jsx"
 import Panel from "../Panel/Panel.jsx"
 import PersonAvatar from "../PersonAvatar.jsx"
@@ -99,11 +98,8 @@ function RankedList({ title, items, photos }) {
 
 export default function TopRatedPanel({ movies, photos = {}, loading }) {
   const t = useMessages()
-  const genres = useMemo(
-    () => computeTopRated(movies, "genres", { exclude: [OTHER_GENRE], limit: 3 }),
-    [movies],
-  )
-  const directors = useMemo(() => computeTopRated(movies, "directors", { limit: 3 }), [movies])
+  const genres = computeTopRated(movies, "genres", { exclude: [OTHER_GENRE], limit: 3 })
+  const directors = computeTopRated(movies, "directors", { limit: 3 })
   const hasData = genres.length + directors.length > 0
 
   return (

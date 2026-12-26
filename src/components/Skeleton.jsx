@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import { generateBentoLayout, TILE_SPANS, VISIBLE_MOVIES } from "./BentoGrid/bentoPatterns.js"
 import { useGridColumns, rowHeight } from "../hooks/useGridColumns.js"
 import { useMessages } from "../i18n/index.js"
@@ -17,10 +16,7 @@ export function Skeleton({ width = "100%", height = "12px", radius = "4px", styl
 export function BentoSkeleton() {
   const t = useMessages()
   const [gridRef, columns, compact] = useGridColumns()
-  const layout = useMemo(
-    () => generateBentoLayout(columns, VISIBLE_MOVIES, { compact }),
-    [columns, compact],
-  )
+  const layout = generateBentoLayout(columns, VISIBLE_MOVIES, { compact })
 
   return (
     <div style={{ padding: "32px var(--gutter)" }} role="status" aria-busy="true">
@@ -51,6 +47,19 @@ export function BentoSkeleton() {
           <Skeleton key={i} height="100%" style={TILE_SPANS[layout.sizes[i] || 1]} />
         ))}
       </div>
+    </div>
+  )
+}
+
+/** Respaldo de una página que aún se descarga. */
+export function PageSkeleton() {
+  const t = useMessages()
+
+  return (
+    <div className="rd-page" role="status" aria-busy="true">
+      <span className="rd-sr-only">{t.common.loading}</span>
+      <Skeleton width="min(260px, 100%)" height="32px" />
+      <Skeleton height="min(50vh, 360px)" radius="12px" style={{ marginTop: "24px" }} />
     </div>
   )
 }

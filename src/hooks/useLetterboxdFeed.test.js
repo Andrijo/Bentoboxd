@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { renderHook, act } from "@testing-library/react"
-import { useLetterboxdFeed, FEED_LIMIT } from "./useLetterboxdFeed.js"
+import { useLetterboxdFeed } from "./useLetterboxdFeed.js"
+import { FEED_LIMIT } from "../services/letterboxdFeed.js"
 
 const RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <rss xmlns:letterboxd="https://letterboxd.com" xmlns:tmdb="https://themoviedb.org" version="2.0">

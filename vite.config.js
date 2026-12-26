@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite"
-import react from "@vitejs/plugin-react"
+import babel from "@rolldown/plugin-babel"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { buildTmdbUpstreamUrl } from "./api/_lib/tmdbUpstream.js"
 import { resolveAvailability } from "./api/_lib/availability.js"
 import { fetchWatchlistPage } from "./api/_lib/watchlistPage.js"
@@ -65,7 +66,12 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), rejectDisallowedTmdb, serveWatchlist],
+    plugins: [
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
+      rejectDisallowedTmdb,
+      serveWatchlist,
+    ],
     server: {
       proxy: {
         "/rss-proxy": {

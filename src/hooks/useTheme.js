@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 
 const STORAGE_KEY = "bentoboxd_theme:v1"
 const THEME_COLORS = { dark: "#111111", light: "#f6f4ee" }
@@ -16,7 +16,7 @@ export function applyTheme(theme) {
 export function useTheme() {
   const [theme, setTheme] = useState(readTheme)
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = () => {
     const next = theme === "light" ? "dark" : "light"
     applyTheme(next)
     setTheme(next)
@@ -25,7 +25,7 @@ export function useTheme() {
     } catch {
       // Almacenamiento no disponible: el tema solo dura esta sesión.
     }
-  }, [theme])
+  }
 
   return [theme, toggleTheme]
 }

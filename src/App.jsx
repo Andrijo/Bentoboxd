@@ -1,6 +1,4 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from "react"
-import HighLowGame from "./HighLowGame.jsx"
-import Quiz from "./components/Quiz/Quiz.jsx"
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from "react"
 import WatchlistPage from "./components/WatchlistPage/WatchlistPage.jsx"
 import AppHeader from "./components/AppHeader.jsx"
 import AppFooter from "./components/AppFooter.jsx"
@@ -12,15 +10,29 @@ import DataPanels from "./components/DataPanels.jsx"
 import EmptyLanding from "./components/EmptyLanding.jsx"
 import ErrorNotice from "./components/ErrorNotice.jsx"
 import KeepAlive from "./components/KeepAlive.jsx"
-import { BentoSkeleton } from "./components/Skeleton.jsx"
+import { BentoSkeleton, PageSkeleton } from "./components/Skeleton.jsx"
 import { useLetterboxdFeed } from "./hooks/useLetterboxdFeed.js"
 import { useTMDBMetadata } from "./hooks/useTMDBMetadata.js"
 import { useHashRoute } from "./hooks/useHashRoute.js"
 import { useOverscrollColor } from "./hooks/useOverscrollColor.js"
 import { useTheme } from "./hooks/useTheme.js"
-import { parseUsername } from "./services/letterboxd.js"
+import { mergeMetadata } from "./utils/mergeMetadata.js"
+import { addRecentProfile, readRecentProfiles, saveRecentProfiles } from "./utils/recentProfiles.js"
 import { readProfileParam, writeProfileParam } from "./utils/profileUrl.js"
 import { useLanguage, useMessages } from "./i18n/index.js"
+
+// Páginas secundarias: se descargan al abrirlas, o antes, al apuntar a su pestaña.
+const PAGE_LOADERS = {
+  quiz: () => import("./components/Quiz/Quiz.jsx"),
+  "higher-lower": () => import("./HighLowGame.jsx"),
+}
+const Quiz = lazy(PAGE_LOADERS.quiz)
+const HighLowGame = lazy(PAGE_LOADERS["higher-lower"])
+
+const preloadPage = (page) => {
+  // Si falla, `lazy` lo reintenta al abrir la página.
+  PAGE_LOADERS[page]?.().catch(() => {})
+}
 
 export default function App() {
   const t = useMessages()
@@ -28,17 +40,8 @@ export default function App() {
   // Con un enlace compartido (?user=) el buscador arranca con ese usuario.
   const [url, setUrl] = useState(() => readProfileParam() || "")
   const [movieViewMode, setMovieViewMode] = useState("bento")
-  const [recentProfiles, setRecentProfiles] = useState(() => {
-    try {
-      const saved = localStorage.getItem("letterboxd_recent_profiles:v1")
-      const parsed = saved ? JSON.parse(saved) : []
-      return Array.isArray(parsed) ? parsed : []
-    } catch {
-      return []
-    }
-  })
+  const [recentProfiles, setRecentProfiles] = useState(readRecentProfiles)
   const [route, navigate] = useHashRoute()
-  const requestIdRef = useRef(0)
   const mainRef = useRef(null)
   useOverscrollColor()
   const [theme, toggleTheme] = useTheme()
@@ -70,149 +73,81 @@ export default function App() {
   } = useTMDBMetadata()
 
   useEffect(() => {
-    try {
-      localStorage.setItem("letterboxd_recent_profiles:v1", JSON.stringify(recentProfiles))
-    } catch {
-      // Almacenamiento no disponible (modo privado o cuota llena)
-    }
+    saveRecentProfiles(recentProfiles)
   }, [recentProfiles])
 
-  const loadMetadata = useCallback(
-    async (feedMovies) => {
-      // Ignora respuestas de cargas que ya fueron reemplazadas.
-      const requestId = ++requestIdRef.current
+  const loadMetadata = async (feedMovies) => {
+    // Null si falló o si otra carga la reemplazó.
+    const metadata = await fetchMetadata(
+      feedMovies.map(({ title, year, tmdbId }) => ({ title, year, tmdbId })),
+    )
+    if (metadata) setMovies((prev) => mergeMetadata(prev, metadata.rawResults))
+  }
 
-      const metadata = await fetchMetadata(
-        feedMovies.map((m) => ({ title: m.title, year: m.year, tmdbId: m.tmdbId })),
-      )
-      if (requestId !== requestIdRef.current) return
-      if (!metadata) return
+  const handleFetch = async (input) => {
+    // SearchSection llama con el evento del click; los perfiles con un string.
+    const target = (typeof input === "string" ? input : url).trim()
 
-      setMovies((prev) =>
-        prev.map((m) => {
-          const found = metadata.rawResults.find(
-            (r) =>
-              r &&
-              (m.tmdbId
-                ? r.tmdbId === m.tmdbId
-                : r.title === m.title.trim() &&
-                  (r.queryYear == null ||
-                    !m.year ||
-                    String(r.queryYear) === String(m.year).trim())),
-          )
-          const releaseYear = found?.releaseDate ? parseInt(found.releaseDate.split("-")[0], 10) : 0
-          const fallbackYear = m.year ? parseInt(m.year, 10) : 0
+    // Null si falló o fue reemplazada: el perfil anterior sigue intacto.
+    const feed = await fetchFeed(target)
+    if (!feed) return
 
-          return {
-            ...m,
-            titleEs: found?.titleEs || null,
-            platforms: found?.platforms || [],
-            genres: found?.genres || [],
-            directors: found?.directors || [],
-            actors: found?.actors || [],
-            countries: found?.countries || [],
-            metrics: {
-              rating: found?.globalRating ? parseFloat(found.globalRating) : 0,
-              popularity: found?.popularity || 0,
-              runtime: found?.runtime || 0,
-              year: releaseYear || fallbackYear,
-            },
-          }
-        }),
-      )
-    },
-    [fetchMetadata, setMovies],
-  )
+    // Solo se recuerdan perfiles cuyo feed cargó.
+    setRecentProfiles((prev) => addRecentProfile(prev, feed.username))
+    // También solo entonces va a la URL, para poder compartirla o recargar.
+    writeProfileParam(feed.username)
 
-  const handleFetch = useCallback(
-    async (input) => {
-      // SearchSection llama con el evento del click; los perfiles con un string.
-      const target = (typeof input === "string" ? input : url).trim()
-      if (!target) return
+    resetMetadata()
+    await loadMetadata(feed.movies)
+  }
 
-      // Vacío si falló o fue reemplazada: el perfil anterior sigue intacto.
-      const parsed = await fetchFeed(target)
-      if (!parsed?.length) return
+  const selectProfile = (user) => {
+    setUrl(user)
+    handleFetch(user)
+  }
 
-      // Solo se recuerdan perfiles cuyo feed cargó.
-      const user = parseUsername(target)
-      setRecentProfiles((prev) => [user, ...prev.filter((p) => p !== user)].slice(0, 3))
-      // También solo entonces va a la URL, para poder compartirla o recargar.
-      writeProfileParam(user)
+  const removeRecentProfile = (user) => {
+    setRecentProfiles((prev) => prev.filter((profile) => profile !== user))
+  }
 
-      resetMetadata()
-      await loadMetadata(parsed)
-    },
-    [url, fetchFeed, loadMetadata, resetMetadata],
-  )
-
-  const selectProfile = useCallback(
-    (user) => {
-      setUrl(user)
-      handleFetch(user)
-    },
-    [handleFetch],
-  )
-
-  const removeRecentProfile = useCallback((user) => {
-    setRecentProfiles((prev) => prev.filter((p) => p !== user))
-  }, [])
-
-  const clearProfile = useCallback(() => {
-    requestIdRef.current += 1
+  const clearProfile = () => {
     setUrl("")
     resetFeed()
     resetMetadata()
-  }, [resetFeed, resetMetadata])
+  }
 
-  const resetToStart = useCallback(() => {
+  const resetToStart = () => {
     navigate("profile")
     // navigate conserva el query; aquí el usuario sobra.
     writeProfileParam(null, { replace: true })
     clearProfile()
-  }, [navigate, clearProfile])
+  }
 
   // Los efectos de abajo siempre usan la última versión sin re-suscribirse.
-  const handleFetchRef = useRef(handleFetch)
-  const usernameRef = useRef(username)
-  useEffect(() => {
-    handleFetchRef.current = handleFetch
-    usernameRef.current = username
+  const syncProfile = useEffectEvent(() => {
+    const user = readProfileParam()
+    if (user === username) return
+    if (user) selectProfile(user)
+    else clearProfile()
   })
 
-  // Carga el perfil de la URL (enlace compartido o recarga, incluso en #quiz).
+  // Carga el perfil de la URL (enlace compartido o recarga, incluso en #quiz)
+  // y sigue a atrás/adelante: solo cambia algo si cambió el usuario, no al
+  // moverse entre pestañas del mismo perfil.
   useEffect(() => {
-    const user = readProfileParam()
-    if (user) handleFetchRef.current(user)
-  }, [])
-
-  // Atrás/adelante entre perfiles: solo cambia algo si cambió el usuario,
-  // no al moverse entre pestañas del mismo perfil.
-  useEffect(() => {
-    const sync = () => {
-      const user = readProfileParam()
-      if (user === usernameRef.current) return
-      if (!user) {
-        clearProfile()
-        return
-      }
-      setUrl(user)
-      handleFetchRef.current(user)
-    }
+    const sync = () => syncProfile()
+    sync()
     window.addEventListener("popstate", sync)
     return () => window.removeEventListener("popstate", sync)
-  }, [clearProfile])
+  }, [])
 
   useEffect(() => {
     document.title = username && movies.length > 0 ? t.app.profileTitle(username) : t.document.title
   }, [t, username, movies.length])
 
   // `title` conserva el del feed, que es con el que se emparejan los metadatos.
-  const displayMovies = useMemo(
-    () =>
-      language === "es" ? movies.map((m) => (m.titleEs ? { ...m, title: m.titleEs } : m)) : movies,
-    [movies, language],
-  )
+  const displayMovies =
+    language === "es" ? movies.map((m) => (m.titleEs ? { ...m, title: m.titleEs } : m)) : movies
 
   const showGenrePanel = movies.length > 0 || metaLoading
   // Sin feed cargado (p. ej. al recargar en #quiz) solo existe el perfil.
@@ -245,6 +180,7 @@ export default function App() {
         showTabs={hasMovies}
         theme={theme}
         onNavigate={navigate}
+        onPreload={preloadPage}
         onReset={resetToStart}
         onToggleTheme={toggleTheme}
       />
@@ -323,24 +259,28 @@ export default function App() {
         {/* Las partidas se conservan entre pestañas y se reinician por perfil. */}
         {hasMovies && (
           <KeepAlive key={`higher-lower:${username}`} active={page === "higher-lower"}>
-            <HighLowGame
-              movies={displayMovies}
-              username={username}
-              loading={metaLoading}
-              active={page === "higher-lower"}
-              onBack={() => navigate("profile")}
-            />
+            <Suspense fallback={<PageSkeleton />}>
+              <HighLowGame
+                movies={displayMovies}
+                username={username}
+                loading={metaLoading}
+                active={page === "higher-lower"}
+                onBack={() => navigate("profile")}
+              />
+            </Suspense>
           </KeepAlive>
         )}
 
         {hasMovies && (
           <KeepAlive key={`quiz:${username}`} active={page === "quiz"}>
-            <Quiz
-              movies={displayMovies}
-              username={username}
-              loading={metaLoading}
-              onBack={() => navigate("profile")}
-            />
+            <Suspense fallback={<PageSkeleton />}>
+              <Quiz
+                movies={displayMovies}
+                username={username}
+                loading={metaLoading}
+                onBack={() => navigate("profile")}
+              />
+            </Suspense>
           </KeepAlive>
         )}
       </main>

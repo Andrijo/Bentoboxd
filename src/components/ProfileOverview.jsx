@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import StatTile from "./StatsSummary/StatTile.jsx"
 import HowCalculated from "./HowCalculated.jsx"
 import { Skeleton } from "./Skeleton.jsx"
@@ -48,7 +48,7 @@ function CopyLinkButton({ username }) {
 
 export default function ProfileOverview({ movies, genres = {}, username, loading }) {
   const t = useMessages()
-  const stats = useMemo(() => computeProfileStats(movies), [movies])
+  const stats = computeProfileStats(movies)
   const headline = profileHeadline(stats, genres)
   const pending = <Skeleton width="64px" height="1.4rem" />
 

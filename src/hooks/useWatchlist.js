@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { mapWithConcurrency } from "../services/http.js"
 import { fetchAvailability, fetchWatchlistPage } from "../services/watchlist.js"
 import { readAvailability, saveAvailability } from "../utils/availabilityCache.js"
@@ -68,10 +68,10 @@ export function useWatchlist(username, { enabled }) {
     return () => controller.abort()
   }, [username, enabled, attempt])
 
-  const retry = useCallback(() => {
+  const retry = () => {
     setState(INITIAL)
     setAttempt((n) => n + 1)
-  }, [])
+  }
 
   return { ...state, retry }
 }

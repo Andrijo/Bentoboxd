@@ -17,7 +17,15 @@ const tabBase = {
   lineHeight: 1.2,
 }
 
-export default function AppHeader({ page, showTabs, theme, onNavigate, onReset, onToggleTheme }) {
+export default function AppHeader({
+  page,
+  showTabs,
+  theme,
+  onNavigate,
+  onPreload,
+  onReset,
+  onToggleTheme,
+}) {
   const t = useMessages()
   const language = useLanguage()
   const otherLanguage = language === "es" ? "en" : "es"
@@ -61,6 +69,8 @@ export default function AppHeader({ page, showTabs, theme, onNavigate, onReset, 
                 <button
                   key={tab}
                   onClick={() => onNavigate(tab)}
+                  onPointerEnter={() => onPreload(tab)}
+                  onFocus={() => onPreload(tab)}
                   type="button"
                   aria-current={active ? "page" : undefined}
                   className="rd-tab"

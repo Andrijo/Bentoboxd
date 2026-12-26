@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import MovieCard from "./BentoGrid/MovieCard.jsx"
 import MovieFilters from "./MovieFilters.jsx"
 import SegmentedControl from "./Panel/SegmentedControl.jsx"
@@ -33,10 +33,7 @@ export default function MovieViews({
     listTopRef.current?.scrollIntoView()
   }
 
-  const bentoLayout = useMemo(
-    () => generateBentoLayout(columns, movies.length, { compact }),
-    [columns, movies.length, compact],
-  )
+  const bentoLayout = generateBentoLayout(columns, movies.length, { compact })
   return (
     <div style={{ padding: "32px var(--gutter)" }}>
       <div

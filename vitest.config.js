@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config"
-import react from "@vitejs/plugin-react"
+import babel from "@rolldown/plugin-babel"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 
 // Lógica pura: corre en Node, sin el coste de crear un DOM por archivo.
 const NODE_TESTS = [
@@ -12,7 +13,7 @@ const NODE_TESTS = [
 ]
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   test: {
     setupFiles: ["./src/test/setup.js"],
     projects: [

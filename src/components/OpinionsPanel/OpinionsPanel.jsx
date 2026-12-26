@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import { PanelSkeleton } from "../Skeleton.jsx"
 import PosterImage from "../PosterImage.jsx"
 import Panel from "../Panel/Panel.jsx"
@@ -88,7 +87,7 @@ function OpinionRow({ movie, diff, sign }) {
 
 export default function OpinionsPanel({ movies, loading }) {
   const t = useMessages()
-  const { above, below, compared } = useMemo(() => computeDivergences(movies), [movies])
+  const { above, below, compared } = computeDivergences(movies)
   const groups = { above, below }
   const hasData = above.length + below.length > 0
 
