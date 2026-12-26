@@ -13,7 +13,12 @@ import { staggerDelay } from "../utils/stagger.js"
 
 const VIEW_KEYS = ["bento", "timeline", "terminal"]
 
-export default function MovieViews({ movies: allMovies, movieViewMode, username, onViewModeChange }) {
+export default function MovieViews({
+  movies: allMovies,
+  movieViewMode,
+  username,
+  onViewModeChange,
+}) {
   const t = useMessages()
   const [showAll, setShowAll] = useState(false)
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -42,7 +47,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
           flexWrap: "wrap",
           gap: "16px",
           marginBottom: "24px",
-        }}>
+        }}
+      >
         <div
           ref={listTopRef}
           id="rd-section-peliculas"
@@ -52,7 +58,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
             fontSize: "var(--fs-2xs)",
             letterSpacing: "3px",
             color: "var(--c-text-bright)",
-          }}>
+          }}
+        >
           {showAll
             ? t.movieViews.filteredCount(movies.length, allMovies.length)
             : t.movieViews.recentCount(movies.length, allMovies.length)}
@@ -68,9 +75,7 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
 
       {showAll && <MovieFilters movies={allMovies} filters={filters} onChange={setFilters} />}
 
-      {movies.length === 0 && (
-        <p className="rd-movies-empty">{t.movieViews.noMatches}</p>
-      )}
+      {movies.length === 0 && <p className="rd-movies-empty">{t.movieViews.noMatches}</p>}
 
       {movieViewMode === "bento" && movies.length > 0 && (
         <div
@@ -80,14 +85,10 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
             gridTemplateColumns: `repeat(${bentoLayout.columns}, 1fr)`,
             gridAutoRows: rowHeight(compact),
             gap: "8px",
-          }}>
+          }}
+        >
           {movies.map((movie, i) => (
-            <MovieCard
-              key={movie.link}
-              movie={movie}
-              size={bentoLayout.sizes[i] || 1}
-              index={i}
-            />
+            <MovieCard key={movie.link} movie={movie} size={bentoLayout.sizes[i] || 1} index={i} />
           ))}
         </div>
       )}
@@ -107,7 +108,7 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                 animation: "fadeSlideIn 0.4s ease both",
                 animationDelay: staggerDelay(i, 40),
               }}
->
+            >
               <div
                 aria-hidden="true"
                 className="rd-timeline-index"
@@ -117,7 +118,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                   color: "rgb(var(--fg-rgb) / 0.1)",
                   width: "40px",
                   textAlign: "center",
-                }}>
+                }}
+              >
                 {String(i + 1).padStart(2, "0")}
               </div>
 
@@ -130,7 +132,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                   background: "var(--c-inset-strong)",
                   borderRadius: "var(--radius-sm)",
                   overflow: "hidden",
-                }}>
+                }}
+              >
                 {movie.poster ? (
                   <PosterImage
                     src={movie.poster}
@@ -151,7 +154,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: "var(--fs-lg)",
-                    }}>
+                    }}
+                  >
                     🎬
                   </div>
                 )}
@@ -166,41 +170,58 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                     letterSpacing: "1px",
                     lineHeight: 1,
                     marginBottom: "4px",
-                  }}>
+                  }}
+                >
                   {movie.title}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}
+                >
                   {movie.year && (
                     <span
                       style={{
                         fontSize: "var(--fs-xs)",
                         color: "var(--c-text-muted)",
                         fontFamily: "var(--font-mono)",
-                      }}>
+                      }}
+                    >
                       {movie.year}
                     </span>
                   )}
                   <StarRating rating={movie.rating} />
                   {movie.liked && (
-                    <span role="img" aria-label={t.common.liked} style={{ color: "var(--c-text-bright)", fontSize: "var(--fs-xs)" }}>
+                    <span
+                      role="img"
+                      aria-label={t.common.liked}
+                      style={{ color: "var(--c-text-bright)", fontSize: "var(--fs-xs)" }}
+                    >
                       ♥
                     </span>
                   )}
                   {movie.rewatch && (
-                    <span style={{
-                      fontSize: "var(--fs-2xs)", letterSpacing: "1px",
-                      color: "var(--c-text-muted)", border: "1px solid rgb(var(--fg-rgb) / 0.2)",
-                      borderRadius: "var(--radius-sm)", padding: "1px 6px",
-                    }}>
+                    <span
+                      style={{
+                        fontSize: "var(--fs-2xs)",
+                        letterSpacing: "1px",
+                        color: "var(--c-text-muted)",
+                        border: "1px solid rgb(var(--fg-rgb) / 0.2)",
+                        borderRadius: "var(--radius-sm)",
+                        padding: "1px 6px",
+                      }}
+                    >
                       {t.movieViews.rewatched}
                     </span>
                   )}
                 </div>
                 {formatWatchedDate(movie.watchedDate) && (
-                  <div style={{
-                    marginTop: "4px", fontSize: "var(--fs-xs)",
-                    color: "var(--c-text-muted)", fontFamily: "var(--font-mono)",
-                  }}>
+                  <div
+                    style={{
+                      marginTop: "4px",
+                      fontSize: "var(--fs-xs)",
+                      color: "var(--c-text-muted)",
+                      fontFamily: "var(--font-mono)",
+                    }}
+                  >
                     {t.movieViews.watchedOn(formatWatchedDate(movie.watchedDate))}
                   </div>
                 )}
@@ -213,7 +234,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                   fontSize: "var(--fs-md)",
                   padding: "0 10px",
                   opacity: 0.5,
-                }}>
+                }}
+              >
                 ↗
               </div>
               <span className="rd-sr-only">{t.common.opensInLetterboxd}</span>
@@ -232,7 +254,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
               color: "var(--c-text-muted)",
               fontSize: "var(--fs-2xs)",
               marginBottom: "16px",
-            }}>
+            }}
+          >
             root@sys:~# ./fetch_logs.sh --user={username} --limit={movies.length}
             <br />
             [OK] Connected to Letterboxd mainframe...
@@ -258,22 +281,29 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
                   color: "var(--c-accent)",
                   animation: "fadeSlideIn 0.1s ease both",
                   animationDelay: staggerDelay(i, 20),
-                }}>
-                <span style={{ display: "flex", gap: "12px", overflow: "hidden", whiteSpace: "nowrap" }}>
+                }}
+              >
+                <span
+                  style={{ display: "flex", gap: "12px", overflow: "hidden", whiteSpace: "nowrap" }}
+                >
                   <span style={{ color: "var(--c-text-muted)" }}>
                     [{String(i + 1).padStart(2, "0")}]
                   </span>
-                  <span style={{ textOverflow: "ellipsis", overflow: "hidden", color: "var(--c-text)" }}>
+                  <span
+                    style={{ textOverflow: "ellipsis", overflow: "hidden", color: "var(--c-text)" }}
+                  >
                     {movie.title}
                   </span>
                 </span>
                 <span style={{ display: "flex", gap: "16px", flexShrink: 0 }}>
-                  <span style={{ color: "var(--c-text-muted)" }}>
-                    {movie.year || "----"}
-                  </span>
-                  <span style={{ color: "var(--c-text-bright)", width: "40px", textAlign: "right" }}>
+                  <span style={{ color: "var(--c-text-muted)" }}>{movie.year || "----"}</span>
+                  <span
+                    style={{ color: "var(--c-text-bright)", width: "40px", textAlign: "right" }}
+                  >
                     {movie.rating ? (
-                      <span role="img" aria-label={t.common.stars(movie.rating)}>{movie.rating}★</span>
+                      <span role="img" aria-label={t.common.stars(movie.rating)}>
+                        {movie.rating}★
+                      </span>
                     ) : (
                       <>
                         <span aria-hidden="true">—</span>
@@ -286,7 +316,10 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
               </a>
             ))}
           </div>
-          <div aria-hidden="true" style={{ color: "var(--c-accent)", marginTop: "12px", animation: "pulse 1s infinite" }}>
+          <div
+            aria-hidden="true"
+            style={{ color: "var(--c-accent)", marginTop: "12px", animation: "pulse 1s infinite" }}
+          >
             _
           </div>
         </div>
@@ -297,7 +330,8 @@ export default function MovieViews({ movies: allMovies, movieViewMode, username,
           <button
             type="button"
             className="rd-btn-outline"
-            onClick={showAll ? showRecent : () => setShowAll(true)}>
+            onClick={showAll ? showRecent : () => setShowAll(true)}
+          >
             {showAll ? t.movieViews.showRecent : t.movieViews.showAll(allMovies.length)}
           </button>
         </div>

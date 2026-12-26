@@ -7,18 +7,7 @@ const YEAR_SPREAD = 5
 const FIRST_FILM_YEAR = 1888
 /** Opción "sin nota": un valor, porque su texto depende del idioma. */
 export const UNRATED = "unrated"
-const POSSIBLE_RATINGS = [
-  "0.5",
-  "1",
-  "1.5",
-  "2",
-  "2.5",
-  "3",
-  "3.5",
-  "4",
-  "4.5",
-  "5",
-]
+const POSSIBLE_RATINGS = ["0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"]
 
 /**
  * Años distractores a ±YEAR_SPREAD del correcto, sin pasar del año actual
@@ -74,8 +63,7 @@ const QUESTION_TYPES = [
       text: (t) => t.quiz.questions.rating(movie.title),
       correct: movie.rating ? `${movie.rating}` : UNRATED,
     }),
-    distractors: ({ correct, pool, random }) =>
-      otherOptions(pool.ratings, [correct], random),
+    distractors: ({ correct, pool, random }) => otherOptions(pool.ratings, [correct], random),
   },
   {
     type: "year",
@@ -84,21 +72,18 @@ const QUESTION_TYPES = [
       text: (t) => t.quiz.questions.year(movie.title),
       correct: String(movie.year).trim(),
     }),
-    distractors: ({ correct, random, currentYear }) =>
-      yearOptions(correct, currentYear, random),
+    distractors: ({ correct, random, currentYear }) => yearOptions(correct, currentYear, random),
   },
   {
     type: "director",
     available: (movie, pool) =>
-      Boolean(movie.directors?.[0]) &&
-      hasEnoughOthers(pool.directors, movie.directors),
+      Boolean(movie.directors?.[0]) && hasEnoughOthers(pool.directors, movie.directors),
     build: (movie) => ({
       text: (t) => t.quiz.questions.director(movie.title),
       correct: movie.directors[0],
     }),
     // Un codirector también es correcto: no puede salir como opción falsa.
-    distractors: ({ movie, pool, random }) =>
-      otherOptions(pool.directors, movie.directors, random),
+    distractors: ({ movie, pool, random }) => otherOptions(pool.directors, movie.directors, random),
   },
   {
     type: "poster",
@@ -108,8 +93,7 @@ const QUESTION_TYPES = [
       text: (t) => t.quiz.questions.poster(),
       correct: movie.title,
     }),
-    distractors: ({ correct, pool, random }) =>
-      otherOptions(pool.titles, [correct], random),
+    distractors: ({ correct, pool, random }) => otherOptions(pool.titles, [correct], random),
   },
 ]
 

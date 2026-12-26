@@ -16,7 +16,8 @@ function FilmIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ opacity: 0.7, marginBottom: "8px" }}>
+      style={{ opacity: 0.7, marginBottom: "8px" }}
+    >
       <rect x="6" y="8" width="36" height="32" rx="3" />
       <path d="M14 8v32M34 8v32M6 18h8M6 30h8M34 18h8M34 30h8" />
     </svg>
@@ -41,9 +42,7 @@ export default function EmptyLanding({
         <>
           <FilmIcon />
           <h2 className="rd-landing-title">{t.landing.title}</h2>
-          <p className="rd-landing-lead">
-            {t.landing.lead}
-          </p>
+          <p className="rd-landing-lead">{t.landing.lead}</p>
           <ul className="rd-landing-features" aria-label={t.landing.includes}>
             {t.landing.features.map((feature) => (
               <li key={feature}>{feature}</li>
@@ -53,7 +52,8 @@ export default function EmptyLanding({
           <button
             type="button"
             className="rd-landing-example"
-            onClick={() => onProfileSelect(EXAMPLE_PROFILE)}>
+            onClick={() => onProfileSelect(EXAMPLE_PROFILE)}
+          >
             {t.landing.tryExample(EXAMPLE_PROFILE)}
           </button>
         </>

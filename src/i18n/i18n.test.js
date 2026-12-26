@@ -4,7 +4,13 @@ import es from "./es.js"
 import en from "./en.js"
 import { detectLanguage, getLocale, setLanguage, useMessages } from "./index.js"
 import { GENRE_KEYS } from "../constants/genres.js"
-import { countryName, formatFeedScope, formatMonth, formatMovieCount, weekdayName } from "../utils/formatters.js"
+import {
+  countryName,
+  formatFeedScope,
+  formatMonth,
+  formatMovieCount,
+  weekdayName,
+} from "../utils/formatters.js"
 import { profileHeadline } from "../utils/profileHeadline.js"
 import { filterOptions } from "../utils/movieFilters.js"
 
@@ -13,7 +19,9 @@ function shape(value, path = "") {
   if (typeof value === "function") return [`${path}:fn${value.length}`]
   if (Array.isArray(value)) return [`${path}:array${value.length}`]
   if (typeof value === "object") {
-    return Object.keys(value).sort().flatMap((key) => shape(value[key], `${path}.${key}`))
+    return Object.keys(value)
+      .sort()
+      .flatMap((key) => shape(value[key], `${path}.${key}`))
   }
   return [`${path}:${typeof value}`]
 }
@@ -97,7 +105,9 @@ describe("textos en inglés", () => {
 
     expect(formatMovieCount(1)).toBe("1 film")
     expect(formatMovieCount(2)).toBe("2 films")
-    expect(formatFeedScope({ total: 1, firstWatched: null, lastWatched: null })).toBe("Latest entry")
+    expect(formatFeedScope({ total: 1, firstWatched: null, lastWatched: null })).toBe(
+      "Latest entry",
+    )
   })
 
   it("formatea fechas, días y países según el idioma", () => {
@@ -115,6 +125,8 @@ describe("textos en inglés", () => {
   it("traduce la opción de filtro sin nota", () => {
     setLanguage("en")
 
-    expect(filterOptions([{ rating: null }]).ratings).toEqual([{ value: "unrated", label: "Unrated" }])
+    expect(filterOptions([{ rating: null }]).ratings).toEqual([
+      { value: "unrated", label: "Unrated" },
+    ])
   })
 })

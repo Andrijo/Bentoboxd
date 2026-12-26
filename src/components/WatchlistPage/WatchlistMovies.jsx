@@ -28,7 +28,8 @@ function WatchlistMovie({ movie }) {
           target="_blank"
           rel="noopener noreferrer"
           className="rd-watchlist-search"
-          aria-label={`${t.watchlist.searchTitleOnNetflix(title)} ${t.common.opensInNewTab}`}>
+          aria-label={`${t.watchlist.searchTitleOnNetflix(title)} ${t.common.opensInNewTab}`}
+        >
           {t.watchlist.searchOnNetflix}
         </a>
       )}
@@ -44,8 +45,11 @@ export default function WatchlistMovies({ label, movies }) {
     <div
       role="region"
       aria-label={label}
-      className={`rd-drilldown${hasNetflix ? " rd-watchlist-netflix" : ""}`}>
-      <div className="rd-drilldown-title">{label} · {formatMovieCount(movies.length)}</div>
+      className={`rd-drilldown${hasNetflix ? " rd-watchlist-netflix" : ""}`}
+    >
+      <div className="rd-drilldown-title">
+        {label} · {formatMovieCount(movies.length)}
+      </div>
       {movies.length === 0 && <p className="rd-movies-empty">{t.watchlist.noMatches}</p>}
       <ul>
         {movies.map((movie) => (

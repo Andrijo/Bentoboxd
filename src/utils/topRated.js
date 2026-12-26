@@ -28,9 +28,6 @@ export function computeTopRated(
   return [...groups]
     .filter(([, { count }]) => count >= minRated)
     .map(([name, { sum, count }]) => ({ name, average: sum / count, count }))
-    .sort(
-      (a, b) =>
-        b.average - a.average || b.count - a.count || a.name.localeCompare(b.name),
-    )
+    .sort((a, b) => b.average - a.average || b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, limit)
 }

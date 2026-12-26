@@ -27,13 +27,9 @@ export function useGridColumns(minColumnWidth = 210) {
         const width = el.getBoundingClientRect().width
         if (width <= 0) return
         const compact = width < COMPACT_WIDTH
-        const columns = compact
-          ? COMPACT_COLUMNS
-          : Math.max(2, Math.floor(width / minColumnWidth))
+        const columns = compact ? COMPACT_COLUMNS : Math.max(2, Math.floor(width / minColumnWidth))
         setLayout((prev) =>
-          prev.columns === columns && prev.compact === compact
-            ? prev
-            : { columns, compact },
+          prev.columns === columns && prev.compact === compact ? prev : { columns, compact },
         )
       }
       measure()

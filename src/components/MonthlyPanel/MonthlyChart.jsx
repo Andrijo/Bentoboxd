@@ -68,7 +68,11 @@ export default function MonthlyChart({ months }) {
                   {lit && month.count > 0 && <span>{month.count}</span>}
                   <i
                     data-lit={lit ? "" : undefined}
-                    style={{ height: month.count ? `${Math.max(4, (month.count / maxCount) * BAR_AREA)}px` : 0 }}
+                    style={{
+                      height: month.count
+                        ? `${Math.max(4, (month.count / maxCount) * BAR_AREA)}px`
+                        : 0,
+                    }}
                   />
                 </div>
               )
@@ -77,28 +81,43 @@ export default function MonthlyChart({ months }) {
 
           <div className="rd-monthly-label">{t.monthly.averageLabel}</div>
           <div className="rd-monthly-line">
-            <span className="rd-monthly-tick" style={{ top: 0 }}>{MAX_RATING}★</span>
-            <span className="rd-monthly-tick" style={{ top: "100%" }}>0</span>
+            <span className="rd-monthly-tick" style={{ top: 0 }}>
+              {MAX_RATING}★
+            </span>
+            <span className="rd-monthly-tick" style={{ top: "100%" }}>
+              0
+            </span>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none">
               {lineSegments(months).map((points) => (
-                <polyline key={points[0]} points={points.join(" ")} vectorEffect="non-scaling-stroke" />
+                <polyline
+                  key={points[0]}
+                  points={points.join(" ")}
+                  vectorEffect="non-scaling-stroke"
+                />
               ))}
             </svg>
-            {months.map((month, i) => month.average !== null && (
-              <i
-                key={month.key}
-                className="rd-monthly-dot"
-                data-lit={month === active ? "" : undefined}
-                style={{ left: `${columnCenter(i, months.length)}%`, top: `${ratingTop(month.average)}%` }}
-              />
-            ))}
+            {months.map(
+              (month, i) =>
+                month.average !== null && (
+                  <i
+                    key={month.key}
+                    className="rd-monthly-dot"
+                    data-lit={month === active ? "" : undefined}
+                    style={{
+                      left: `${columnCenter(i, months.length)}%`,
+                      top: `${ratingTop(month.average)}%`,
+                    }}
+                  />
+                ),
+            )}
             {lastRated && (
               <span
                 className="rd-monthly-end"
                 style={{
                   left: `${columnCenter(months.indexOf(lastRated), months.length)}%`,
                   top: `${ratingTop(lastRated.average)}%`,
-                }}>
+                }}
+              >
                 {lastRated.average.toFixed(1)}
               </span>
             )}

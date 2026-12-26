@@ -39,7 +39,9 @@ describe("ProfileOverview", () => {
     render(<ProfileOverview movies={MOVIES} genres={{ drama: 2 }} username="ana" loading={false} />)
 
     expect(
-      screen.getByText("Casi 1 película por semana, sobre todo de drama, y notas parecidas a las del público"),
+      screen.getByText(
+        "Casi 1 película por semana, sobre todo de drama, y notas parecidas a las del público",
+      ),
     ).toBeInTheDocument()
   })
 

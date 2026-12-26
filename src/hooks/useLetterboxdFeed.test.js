@@ -57,9 +57,7 @@ afterEach(() => {
 
 describe("useLetterboxdFeed", () => {
   it("parsea el feed y normaliza el usuario", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve({ ok: true, text: async () => RSS }),
-    )
+    const fetchMock = vi.fn(() => Promise.resolve({ ok: true, text: async () => RSS }))
     vi.stubGlobal("fetch", fetchMock)
 
     const { result } = renderHook(() => useLetterboxdFeed())
@@ -346,8 +344,7 @@ ${listItem}${films.join("")}${listItem}
   it("ignora la respuesta de una búsqueda anterior", async () => {
     let resolveFirst
     const firstResponse = new Promise((resolve) => {
-      resolveFirst = () =>
-        resolve({ ok: true, text: async () => rssWith("First Movie") })
+      resolveFirst = () => resolve({ ok: true, text: async () => rssWith("First Movie") })
     })
 
     vi.stubGlobal(

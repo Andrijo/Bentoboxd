@@ -23,15 +23,19 @@ export default function CountriesPanel({ countries, movies, loading }) {
       id="rd-panel-paises"
       area="countries"
       title={t.countriesPanel.title}
-      actions={hasData && !loading && (
-        <SegmentedControl
-          label={t.countriesPanel.viewLabel}
-          options={VIEW_KEYS.map((key) => ({ key, label: t.countriesPanel.views[key] }))}
-          value={viewMode}
-          onChange={setViewMode}
-        />
-      )}
-      bodyStyle={{ minHeight: "150px" }}>
+      actions={
+        hasData &&
+        !loading && (
+          <SegmentedControl
+            label={t.countriesPanel.viewLabel}
+            options={VIEW_KEYS.map((key) => ({ key, label: t.countriesPanel.views[key] }))}
+            value={viewMode}
+            onChange={setViewMode}
+          />
+        )
+      }
+      bodyStyle={{ minHeight: "150px" }}
+    >
       {loading && <PanelSkeleton variant="rows" label={t.countriesPanel.loading} />}
 
       {!loading && hasData && (
@@ -41,11 +45,15 @@ export default function CountriesPanel({ countries, movies, loading }) {
         </>
       )}
       {!loading && !hasData && (
-        <div style={{
-          textAlign: "center", fontSize: "var(--fs-xs)",
-          color: "var(--c-text-muted)", marginTop: "20px",
-          fontFamily: "var(--font-mono)",
-        }}>
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "var(--fs-xs)",
+            color: "var(--c-text-muted)",
+            marginTop: "20px",
+            fontFamily: "var(--font-mono)",
+          }}
+        >
           {t.countriesPanel.empty}
         </div>
       )}

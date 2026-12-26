@@ -25,7 +25,8 @@ export default function MovieCard({ movie, size, index }) {
         transform: hovered ? "scale(1.015)" : "scale(1)",
         animation: `fadeSlideIn 0.5s ease both`,
         animationDelay: staggerDelay(index, 60),
-      }}>
+      }}
+    >
       {movie.poster ? (
         <PosterImage
           src={movie.poster}
@@ -69,29 +70,20 @@ export default function MovieCard({ movie, size, index }) {
           right: 0,
           zIndex: 3,
           padding: size === 3 ? "16px 14px" : "10px 10px",
-          paddingBottom: hovered
-            ? size === 3
-              ? "16px"
-              : "10px"
-            : size === 3
-              ? "14px"
-              : "8px",
-        }}>
+          paddingBottom: hovered ? (size === 3 ? "16px" : "10px") : size === 3 ? "14px" : "8px",
+        }}
+      >
         <div
           style={{
             fontFamily: "var(--font-display)",
-            fontSize:
-              size === 3
-                ? "var(--fs-xl)"
-                : size === 1
-                  ? "var(--fs-base)"
-                  : "var(--fs-md)",
+            fontSize: size === 3 ? "var(--fs-xl)" : size === 1 ? "var(--fs-base)" : "var(--fs-md)",
             color: "var(--c-text-bright)",
             lineHeight: 1.1,
             letterSpacing: "0.5px",
             marginBottom: "3px",
             textShadow: "0 1px 8px rgba(17,17,17,0.8)",
-          }}>
+          }}
+        >
           {movie.title}
         </div>
 
@@ -101,23 +93,23 @@ export default function MovieCard({ movie, size, index }) {
             alignItems: "center",
             gap: "6px",
             flexWrap: "wrap",
-          }}>
+          }}
+        >
           {movie.year && (
             <span
               style={{
                 fontSize: "var(--fs-xs)",
                 color: "var(--c-text-muted)",
                 fontFamily: "var(--font-mono)",
-              }}>
+              }}
+            >
               {movie.year}
             </span>
           )}
           <StarRating rating={movie.rating} />
         </div>
 
-        <span className="rd-sr-only">
-          {t.common.opensInLetterboxd}
-        </span>
+        <span className="rd-sr-only">{t.common.opensInLetterboxd}</span>
 
         {hovered && size >= 2 && (
           <div
@@ -128,7 +120,8 @@ export default function MovieCard({ movie, size, index }) {
               color: "var(--c-text-muted)",
               fontFamily: "var(--font-mono)",
               letterSpacing: "1px",
-            }}>
+            }}
+          >
             {t.movieViews.viewOnLetterboxd}
           </div>
         )}

@@ -44,10 +44,7 @@ function sleep(ms, signal) {
  */
 async function fetchWithTimeout(url, signal, timeout, init) {
   const controller = new AbortController()
-  const timeoutId = setTimeout(
-    () => controller.abort(createTimeoutError()),
-    timeout,
-  )
+  const timeoutId = setTimeout(() => controller.abort(createTimeoutError()), timeout)
 
   const onAbort = () => controller.abort(signal.reason || createAbortError())
   if (signal) {
@@ -129,10 +126,7 @@ export async function mapWithConcurrency(items, limit, mapper) {
     }
   }
 
-  const workers = Array.from(
-    { length: Math.min(limit, items.length) },
-    () => worker(),
-  )
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker())
 
   await Promise.all(workers)
   return results

@@ -52,9 +52,9 @@ describe("computeProfileStats", () => {
   })
 
   it("distingue más exigente y en línea con TMDB", () => {
-    expect(
-      computeProfileStats([movie({ rating: 2, metrics: { rating: 3.5 } })]).tmdbVerdict,
-    ).toBe("harsher")
+    expect(computeProfileStats([movie({ rating: 2, metrics: { rating: 3.5 } })]).tmdbVerdict).toBe(
+      "harsher",
+    )
     expect(
       computeProfileStats([movie({ rating: 3.5, metrics: { rating: 3.45 } })]).tmdbVerdict,
     ).toBe("same")

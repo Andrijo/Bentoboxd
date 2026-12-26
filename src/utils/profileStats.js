@@ -13,8 +13,7 @@ const parseLocalDate = (isoDate) => {
   return new Date(y, m - 1, d)
 }
 
-const mean = (values) =>
-  values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
+const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null)
 
 /**
  * Resumen del feed: calificaciones, comparación con TMDB, me gusta,
@@ -30,14 +29,10 @@ export function computeProfileStats(movies) {
     count: rated.filter((m) => m.rating === step).length,
   }))
 
-  const diffs = rated
-    .filter((m) => m.metrics?.rating > 0)
-    .map((m) => m.rating - m.metrics.rating)
+  const diffs = rated.filter((m) => m.metrics?.rating > 0).map((m) => m.rating - m.metrics.rating)
   const tmdbDiff = mean(diffs)
 
-  const runtimes = movies
-    .map((m) => m.metrics?.runtime)
-    .filter((minutes) => minutes > 0)
+  const runtimes = movies.map((m) => m.metrics?.runtime).filter((minutes) => minutes > 0)
   const runtimeMinutes = runtimes.reduce((a, b) => a + b, 0)
 
   const decades = {}
@@ -54,7 +49,10 @@ export function computeProfileStats(movies) {
     .sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] || [null, 0]
 
   // Fechas ISO (AAAA-MM-DD): el orden de texto es el cronológico.
-  const dates = movies.map((m) => m.watchedDate).filter(Boolean).sort()
+  const dates = movies
+    .map((m) => m.watchedDate)
+    .filter(Boolean)
+    .sort()
 
   // Ritmo: películas por semana sobre el periodo cubierto (mínimo una semana,
   // para que unos pocos días seguidos no inflen el promedio).

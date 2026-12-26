@@ -15,22 +15,25 @@ export default function MonthlyPanel({ movies }) {
       id="rd-panel-evolucion"
       area="monthly"
       title={t.monthly.title}
-      subtitle={hasTrend && t.monthly.subtitle}>
+      subtitle={hasTrend && t.monthly.subtitle}
+    >
       {hasTrend ? (
         <>
           <MonthlyChart months={months} />
           {/* El feed corta en FEED_LIMIT entradas: el mes más antiguo puede llegar a medias. */}
           {movies.length >= FEED_LIMIT && (
-            <p className="rd-monthly-note">
-              {t.monthly.firstMonthNote(FEED_LIMIT)}
-            </p>
+            <p className="rd-monthly-note">{t.monthly.firstMonthNote(FEED_LIMIT)}</p>
           )}
         </>
       ) : (
-        <div style={{
-          textAlign: "center", fontSize: "var(--fs-xs)", color: "var(--c-text-muted)",
-          fontFamily: "var(--font-mono)",
-        }}>
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "var(--fs-xs)",
+            color: "var(--c-text-muted)",
+            fontFamily: "var(--font-mono)",
+          }}
+        >
           {t.monthly.notEnough}
         </div>
       )}

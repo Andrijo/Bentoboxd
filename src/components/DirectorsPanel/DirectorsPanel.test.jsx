@@ -14,7 +14,9 @@ describe("DirectorsPanel", () => {
   it("explica por qué no hay ranking si ningún director se repite", () => {
     render(<DirectorsPanel directors={{ Ana: 1, Luis: 1 }} movies={[]} loading={false} />)
 
-    expect(screen.getByText("Ningún director tiene al menos 2 películas en este perfil.")).toBeInTheDocument()
+    expect(
+      screen.getByText("Ningún director tiene al menos 2 películas en este perfil."),
+    ).toBeInTheDocument()
     expect(screen.queryByRole("group", { name: "Vista de directores" })).not.toBeInTheDocument()
   })
 

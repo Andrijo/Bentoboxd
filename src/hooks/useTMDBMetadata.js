@@ -77,8 +77,21 @@ export function useTMDBMetadata() {
   }, [])
 
   return {
-    genres, directors, actors, countries, platforms, photos, coverage,
-    loading, error: failed ? t.tmdbError : null, fetchMetadata, resetMetadata,
-    setGenres, setDirectors, setActors, setCountries, setPlatforms,
+    genres,
+    directors,
+    actors,
+    countries,
+    platforms,
+    photos,
+    coverage,
+    loading,
+    error: failed ? t.tmdbError : null,
+    fetchMetadata,
+    resetMetadata,
+    setGenres,
+    setDirectors,
+    setActors,
+    setCountries,
+    setPlatforms,
   }
 }

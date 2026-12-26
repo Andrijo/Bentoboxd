@@ -61,11 +61,15 @@ afterEach(() => {
 describe("selector de idioma", () => {
   it("cambia los textos y el título sin recargar", () => {
     render(<App />)
-    expect(screen.getByRole("heading", { name: "Tu Letterboxd, en un dashboard" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Tu Letterboxd, en un dashboard" }),
+    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Switch to English" }))
 
-    expect(screen.getByRole("heading", { name: "Your Letterboxd, as a dashboard" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Your Letterboxd, as a dashboard" }),
+    ).toBeInTheDocument()
     expect(document.title).toBe("Bentoboxd — Your Letterboxd as a dashboard")
     expect(document.documentElement.lang).toBe("en")
 
@@ -142,9 +146,7 @@ describe("App", () => {
 
   it("muestra un solo aviso si TMDB falla y permite reintentar", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
-    fetchMetadataFromTMDB
-      .mockRejectedValueOnce(new Error("boom"))
-      .mockResolvedValueOnce(METADATA)
+    fetchMetadataFromTMDB.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(METADATA)
     render(<App />)
 
     search("user")
@@ -221,9 +223,7 @@ describe("App", () => {
       'xmlns:letterboxd="https://letterboxd.com"',
       'xmlns:letterboxd="https://letterboxd.com" xmlns:tmdb="https://themoviedb.org"',
     ).replace("</item>", "<tmdb:movieId>438631</tmdb:movieId></item>")
-    fetch.mockImplementation(() =>
-      Promise.resolve({ ok: true, text: async () => rssWithId }),
-    )
+    fetch.mockImplementation(() => Promise.resolve({ ok: true, text: async () => rssWithId }))
     fetchMetadataFromTMDB.mockResolvedValue({
       ...METADATA,
       rawResults: [
@@ -253,8 +253,6 @@ describe("App", () => {
       .map((heading) => heading.textContent)
 
     expect(titles.indexOf("TOP GÉNEROS")).toBeLessThan(titles.indexOf("STREAMING"))
-    expect(titles.indexOf("STREAMING")).toBeLessThan(
-      titles.indexOf("OPINIONES IMPOPULARES"),
-    )
+    expect(titles.indexOf("STREAMING")).toBeLessThan(titles.indexOf("OPINIONES IMPOPULARES"))
   })
 })

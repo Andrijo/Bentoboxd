@@ -28,8 +28,7 @@ function mockRes() {
   return res
 }
 
-const okFeed = () =>
-  vi.fn(async () => ({ ok: true, status: 200, text: async () => "<rss></rss>" }))
+const okFeed = () => vi.fn(async () => ({ ok: true, status: 200, text: async () => "<rss></rss>" }))
 
 afterEach(() => {
   vi.unstubAllGlobals()

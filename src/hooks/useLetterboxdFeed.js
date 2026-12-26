@@ -77,8 +77,7 @@ export function useLetterboxdFeed() {
       const user = parseUsername(url)
 
       // Evita una petición que el proxy rechazaría de todos modos.
-      if (!isValidUsername(user))
-        throw permanentError((m) => m.feedErrors.invalidUser)
+      if (!isValidUsername(user)) throw permanentError((m) => m.feedErrors.invalidUser)
 
       const rssUrl = buildRssUrl(user)
       let res
@@ -88,12 +87,9 @@ export function useLetterboxdFeed() {
         throw feedError((m) => m.feedErrors.offline)
       }
       if (requestId !== requestIdRef.current) return []
-      if (res.status === 404)
-        throw permanentError((m) => m.feedErrors.notFound(user))
-      if (res.status === 429)
-        throw feedError((m) => m.feedErrors.rateLimited)
-      if (!res.ok)
-        throw feedError((m) => m.feedErrors.upstream)
+      if (res.status === 404) throw permanentError((m) => m.feedErrors.notFound(user))
+      if (res.status === 429) throw feedError((m) => m.feedErrors.rateLimited)
+      if (!res.ok) throw feedError((m) => m.feedErrors.upstream)
       const xmlText = await res.text()
       if (requestId !== requestIdRef.current) return []
       const parser = new DOMParser()
@@ -103,8 +99,7 @@ export function useLetterboxdFeed() {
         .filter((item) => letterboxdField(item, "filmTitle")?.textContent)
         .slice(0, FEED_LIMIT)
 
-      if (items.length === 0)
-        throw permanentError((m) => m.feedErrors.empty(user))
+      if (items.length === 0) throw permanentError((m) => m.feedErrors.empty(user))
 
       const parsed = items.map((item) => {
         const rawTitleNode = item.querySelector("title")?.textContent || ""
@@ -184,5 +179,15 @@ export function useLetterboxdFeed() {
 
   const error = describeError ? describeError(t) : null
 
-  return { movies, loading, error, canRetry, username, fetchMovies, cancelFeed, resetFeed, setMovies }
+  return {
+    movies,
+    loading,
+    error,
+    canRetry,
+    username,
+    fetchMovies,
+    cancelFeed,
+    resetFeed,
+    setMovies,
+  }
 }

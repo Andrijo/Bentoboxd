@@ -24,7 +24,8 @@ export default function MovieFilters({ movies, filters, onChange }) {
         type="button"
         aria-pressed={filters.liked}
         className="rd-btn-outline"
-        onClick={() => onChange({ ...filters, liked: !filters.liked })}>
+        onClick={() => onChange({ ...filters, liked: !filters.liked })}
+      >
         <span aria-hidden="true">♥</span> {t.common.liked}
       </button>
 
@@ -32,9 +33,12 @@ export default function MovieFilters({ movies, filters, onChange }) {
         label={t.common.rating}
         allLabel={t.filters.allFeminine}
         value={filters.rating}
-        onChange={(rating) => onChange({ ...filters, rating })}>
+        onChange={(rating) => onChange({ ...filters, rating })}
+      >
         {ratings.map(({ value, label }) => (
-          <option key={value} value={value}>{label}</option>
+          <option key={value} value={value}>
+            {label}
+          </option>
         ))}
       </FilterSelect>
 
@@ -42,9 +46,12 @@ export default function MovieFilters({ movies, filters, onChange }) {
         label={t.filters.release}
         allLabel={t.filters.allMasculine}
         value={filters.year}
-        onChange={(year) => onChange({ ...filters, year })}>
+        onChange={(year) => onChange({ ...filters, year })}
+      >
         {years.map((year) => (
-          <option key={year} value={year}>{year}</option>
+          <option key={year} value={year}>
+            {year}
+          </option>
         ))}
       </FilterSelect>
 

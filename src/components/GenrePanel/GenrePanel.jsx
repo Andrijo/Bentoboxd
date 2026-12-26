@@ -26,19 +26,26 @@ export default function GenrePanel({ genres, movieCount, movies, loadingGenres }
       area="genres"
       title={t.genrePanel.title}
       subtitle={hasData && t.genrePanel.subtitle(movieCount, genreCount)}
-      actions={hasData && (
-        <SegmentedControl
-          label={t.genrePanel.chartType}
-          options={CHART_KEYS.map((key) => ({ key, label: t.genrePanel.charts[key] }))}
-          value={chartType}
-          onChange={setChartType}
-        />
-      )}
+      actions={
+        hasData && (
+          <SegmentedControl
+            label={t.genrePanel.chartType}
+            options={CHART_KEYS.map((key) => ({ key, label: t.genrePanel.charts[key] }))}
+            value={chartType}
+            onChange={setChartType}
+          />
+        )
+      }
       bodyStyle={{
-        padding: "32px 24px", minHeight: "200px",
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+        padding: "32px 24px",
+        minHeight: "200px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
         gap: "32px",
-      }}>
+      }}
+    >
       {loadingGenres && <PanelSkeleton variant="chart" label={t.genrePanel.loading} />}
 
       {!loadingGenres && hasData && (
@@ -55,10 +62,14 @@ export default function GenrePanel({ genres, movieCount, movies, loadingGenres }
       )}
 
       {!loadingGenres && !hasData && (
-        <div style={{
-          fontSize: "var(--fs-xs)", color: "var(--c-text-muted)",
-          letterSpacing: "2px", fontFamily: "var(--font-mono)",
-        }}>
+        <div
+          style={{
+            fontSize: "var(--fs-xs)",
+            color: "var(--c-text-muted)",
+            letterSpacing: "2px",
+            fontFamily: "var(--font-mono)",
+          }}
+        >
           {t.genrePanel.empty}
         </div>
       )}

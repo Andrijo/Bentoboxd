@@ -13,7 +13,14 @@ const MOVIES = Array.from({ length: 30 }, (_, i) => ({
 const links = () => screen.getAllByRole("link")
 
 function renderViews(movies = MOVIES) {
-  render(<MovieViews movies={movies} movieViewMode="timeline" username="ana" onViewModeChange={() => {}} />)
+  render(
+    <MovieViews
+      movies={movies}
+      movieViewMode="timeline"
+      username="ana"
+      onViewModeChange={() => {}}
+    />,
+  )
 }
 
 describe("MovieViews", () => {

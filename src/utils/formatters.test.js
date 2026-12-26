@@ -1,5 +1,17 @@
 import { describe, it, expect } from "vitest"
-import { countryName, formatDuration, formatFeedScope, formatHours, formatMonth, formatMonthYear, formatMovieCount, formatPercent, formatWatchedDate, getInitials, weekdayName } from "./formatters.js"
+import {
+  countryName,
+  formatDuration,
+  formatFeedScope,
+  formatHours,
+  formatMonth,
+  formatMonthYear,
+  formatMovieCount,
+  formatPercent,
+  formatWatchedDate,
+  getInitials,
+  weekdayName,
+} from "./formatters.js"
 
 describe("getInitials", () => {
   it("toma la primera y la última palabra", () => {
@@ -59,15 +71,11 @@ describe("formatFeedScope", () => {
   })
 
   it("no repite la fecha si todo cae el mismo día", () => {
-    expect(range(3, "2026-03-03", "2026-03-03")).toBe(
-      `Últimas 3 entradas · ${date("2026-03-03")}`,
-    )
+    expect(range(3, "2026-03-03", "2026-03-03")).toBe(`Últimas 3 entradas · ${date("2026-03-03")}`)
   })
 
   it("usa el singular con una sola entrada", () => {
-    expect(range(1, "2026-03-03", "2026-03-03")).toBe(
-      `Última entrada · ${date("2026-03-03")}`,
-    )
+    expect(range(1, "2026-03-03", "2026-03-03")).toBe(`Última entrada · ${date("2026-03-03")}`)
   })
 })
 

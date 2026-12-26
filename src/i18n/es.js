@@ -71,7 +71,12 @@ export default {
   header: {
     home: "Bentoboxd, volver al inicio",
     sections: "Secciones",
-    tabs: { profile: "Perfil", watchlist: "Watchlist", quiz: "Quiz", "higher-lower": "Higher or Lower" },
+    tabs: {
+      profile: "Perfil",
+      watchlist: "Watchlist",
+      quiz: "Quiz",
+      "higher-lower": "Higher or Lower",
+    },
     toDarkLabel: "Cambiar a tema oscuro",
     toDarkTitle: "Tema oscuro",
     toLightLabel: "Cambiar a tema claro",
@@ -117,7 +122,8 @@ export default {
   feedErrors: {
     invalidUser: "Usuario inválido. Usa solo letras, números, guiones o guiones bajos.",
     offline: "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
-    notFound: (user) => `No encontramos a @${user} en Letterboxd. Revisa el nombre o que el perfil sea público.`,
+    notFound: (user) =>
+      `No encontramos a @${user} en Letterboxd. Revisa el nombre o que el perfil sea público.`,
     rateLimited: "Demasiadas búsquedas seguidas. Espera un minuto e inténtalo de nuevo.",
     upstream: "Letterboxd no responde en este momento. Inténtalo de nuevo en unos minutos.",
     empty: (user) => `No se encontraron películas en el diario público de @${user}.`,
@@ -235,7 +241,8 @@ export default {
 
   genrePanel: {
     title: "TOP GÉNEROS",
-    subtitle: (movies, genres) => `${movieCount(movies)} · ${genres} género${genres === 1 ? "" : "s"}`,
+    subtitle: (movies, genres) =>
+      `${movieCount(movies)} · ${genres} género${genres === 1 ? "" : "s"}`,
     chartType: "Tipo de gráfico",
     charts: { donut: "Dona", bar: "Barras", matrix: "Matriz", gauges: "Medidores" },
     loading: "Clasificando géneros…",
@@ -301,7 +308,8 @@ export default {
     empty: (user) => `La watchlist de @${user} está vacía o no es pública.`,
     errors: {
       notFound: (user) => `No encontramos la watchlist de @${user}. Puede que no sea pública.`,
-      upstream: () => "No pudimos leer la watchlist de Letterboxd. Inténtalo de nuevo en unos minutos.",
+      upstream: () =>
+        "No pudimos leer la watchlist de Letterboxd. Inténtalo de nuevo en unos minutos.",
     },
   },
 

@@ -14,52 +14,93 @@ export default function GenreList({ genres, movieCount, movies = [] }) {
   )
 
   return (
-    <ol aria-label={t.genrePanel.byFrequency} style={{
-      width: "100%", margin: 0, padding: 0, listStyle: "none",
-      display: "flex", flexDirection: "column", gap: "8px",
-    }}>
+    <ol
+      aria-label={t.genrePanel.byFrequency}
+      style={{
+        width: "100%",
+        margin: 0,
+        padding: 0,
+        listStyle: "none",
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+      }}
+    >
       {ranked.map((k, i) => {
         const count = genres[k]
         const color = GENRE_CONFIG[k].color
         return (
-          <li key={k} style={{
-            animation: "fadeSlideIn 0.3s ease both", animationDelay: staggerDelay(i, 40),
-          }}>
+          <li
+            key={k}
+            style={{
+              animation: "fadeSlideIn 0.3s ease both",
+              animationDelay: staggerDelay(i, 40),
+            }}
+          >
             <button
               type="button"
               aria-expanded={openGenre === k}
               onClick={() => setOpenGenre((open) => (open === k ? null : k))}
               className="rd-drill-row"
               style={{
-                display: "flex", alignItems: "center", gap: "12px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
                 background: "var(--c-inset-strong)",
-                borderRadius: "var(--radius-md)", padding: "8px 14px",
-              }}>
-              <span aria-hidden="true" style={{
-                width: "8px", height: "8px", borderRadius: "50%", flexShrink: 0,
-                background: color,
-              }} />
-              <span style={{
-                flex: 1, fontSize: "var(--fs-xs)", fontWeight: "bold", color: "var(--c-text)",
-                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-              }}>
+                borderRadius: "var(--radius-md)",
+                padding: "8px 14px",
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  background: color,
+                }}
+              />
+              <span
+                style={{
+                  flex: 1,
+                  fontSize: "var(--fs-xs)",
+                  fontWeight: "bold",
+                  color: "var(--c-text)",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
                 {t.genres[k]}
               </span>
-              <span style={{
-                fontSize: "var(--fs-xs)", fontFamily: "var(--font-mono)",
-                color: "var(--c-text-muted)",
-              }}>
+              <span
+                style={{
+                  fontSize: "var(--fs-xs)",
+                  fontFamily: "var(--font-mono)",
+                  color: "var(--c-text-muted)",
+                }}
+              >
                 {formatPercent(count, movieCount)}
               </span>
-              <span style={{
-                minWidth: "24px", textAlign: "right", fontSize: "var(--fs-sm)",
-                fontFamily: "var(--font-display)", letterSpacing: "1px", color: "var(--c-text-bright)",
-              }}>
+              <span
+                style={{
+                  minWidth: "24px",
+                  textAlign: "right",
+                  fontSize: "var(--fs-sm)",
+                  fontFamily: "var(--font-display)",
+                  letterSpacing: "1px",
+                  color: "var(--c-text-bright)",
+                }}
+              >
                 {count}
               </span>
             </button>
             {openGenre === k && (
-              <MovieDrilldown label={t.common.moviesBy(t.genres[k])} movies={moviesWith(movies, "genres", k)} />
+              <MovieDrilldown
+                label={t.common.moviesBy(t.genres[k])}
+                movies={moviesWith(movies, "genres", k)}
+              />
             )}
           </li>
         )

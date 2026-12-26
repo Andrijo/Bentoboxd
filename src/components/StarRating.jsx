@@ -13,7 +13,8 @@ export default function StarRating({ rating }) {
     <span
       role="img"
       aria-label={t.common.stars(rating)}
-      style={{ color: "var(--c-accent)", fontSize: "var(--fs-xs)", letterSpacing: "1px" }}>
+      style={{ color: "var(--c-accent)", fontSize: "var(--fs-xs)", letterSpacing: "1px" }}
+    >
       {stars.join("")}
     </span>
   )

@@ -7,9 +7,7 @@ const AUTH_ERROR =
   "TMDB rechazó la API key (401). Revisa que TMDB_API_KEY esté definida en el servidor (o en .env en local)."
 const CACHE_LIMIT = 300
 // La key la añade el proxy (api/tmdb.js en producción, vite.config.js en dev).
-const TMDB_PROXY_URL = (
-  import.meta.env.VITE_TMDB_PROXY_URL || "/api/tmdb"
-).replace(/\/$/, "")
+const TMDB_PROXY_URL = (import.meta.env.VITE_TMDB_PROXY_URL || "/api/tmdb").replace(/\/$/, "")
 const SEARCH_URL = `${TMDB_PROXY_URL}/search/movie`
 const DETAILS_URL = `${TMDB_PROXY_URL}/movie`
 const PERSON_PHOTO_URL = "https://image.tmdb.org/t/p/w185"
@@ -134,34 +132,25 @@ async function fetchOne({ title, year, tmdbId }, options) {
 
   const platforms =
     detailsData["watch/providers"]?.results?.MX?.flatrate?.map((p) => {
-      platformLogoCache.set(
-        p.provider_name,
-        `https://image.tmdb.org/t/p/w45${p.logo_path}`,
-      )
+      platformLogoCache.set(p.provider_name, `https://image.tmdb.org/t/p/w45${p.logo_path}`)
       return p.provider_name
     }) || []
 
   const directorCredits = (detailsData.credits?.crew || []).filter(
     (person) => person.job === "Director",
   )
-  const directors = [
-    ...new Set(directorCredits.map((person) => person.name).filter(Boolean)),
-  ]
+  const directors = [...new Set(directorCredits.map((person) => person.name).filter(Boolean))]
 
   const castCredits = detailsData.credits?.cast?.slice(0, 9) || []
   const actors = castCredits.map((a) => a.name)
 
   const countries = [
     ...new Set(
-      (detailsData.production_countries || [])
-        .map((country) => country.iso_3166_1)
-        .filter(Boolean),
+      (detailsData.production_countries || []).map((country) => country.iso_3166_1).filter(Boolean),
     ),
   ]
 
-  const globalRating = detailsData.vote_average
-    ? (detailsData.vote_average / 2).toFixed(1)
-    : null
+  const globalRating = detailsData.vote_average ? (detailsData.vote_average / 2).toFixed(1) : null
   const genres = pickGenres(movieInfo, detailsData)
 
   const item = {
@@ -200,9 +189,7 @@ export async function fetchMetadataFromTMDB(movies, { signal } = {}) {
   // Se deriva de GENRE_KEYS para no duplicar la lista de géneros.
   const genreCounts = Object.fromEntries(GENRE_KEYS.map((genre) => [genre, 0]))
 
-  const normalized = (movies || [])
-    .map(normalizeMovie)
-    .filter((movie) => movie.title)
+  const normalized = (movies || []).map(normalizeMovie).filter((movie) => movie.title)
 
   // Deduplica por título + año antes de repartir el trabajo.
   const uniqueMovies = new Map()
@@ -233,9 +220,7 @@ export async function fetchMetadataFromTMDB(movies, { signal } = {}) {
 
   // Solo lo no encontrado queda en caché: el resto vale la pena reintentarlo.
   const keys = [...uniqueMovies.keys()]
-  const failed = results.filter(
-    (item, i) => !item && !metadataCache.has(keys[i]),
-  ).length
+  const failed = results.filter((item, i) => !item && !metadataCache.has(keys[i])).length
 
   const directorCounts = {}
   const actorCounts = {}

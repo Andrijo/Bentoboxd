@@ -12,9 +12,15 @@ describe("MonthlyPanel", () => {
   it("describe cada mes, incluido el que no tiene películas", () => {
     render(<MonthlyPanel movies={MOVIES} />)
 
-    expect(screen.getByRole("button", { name: "ene 2026: 1 película, nota media 5.0" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "feb 2026: 0 películas, sin nota" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "mar 2026: 2 películas, nota media 3.5" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "ene 2026: 1 película, nota media 5.0" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "feb 2026: 0 películas, sin nota" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "mar 2026: 2 películas, nota media 3.5" }),
+    ).toBeInTheDocument()
   })
 
   it("arranca en el último mes y cambia al enfocar otro", () => {

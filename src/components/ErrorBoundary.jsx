@@ -20,7 +20,8 @@ export default class ErrorBoundary extends Component {
         <button
           type="button"
           className="rd-btn-solid rd-crash-btn"
-          onClick={() => window.location.reload()}>
+          onClick={() => window.location.reload()}
+        >
           {crash.reload}
         </button>
       </div>

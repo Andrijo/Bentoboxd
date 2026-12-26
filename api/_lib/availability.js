@@ -48,7 +48,11 @@ async function resolveMovie(movie, apiKey) {
   const tmdbId = movie.tmdbId || (await findMovieId(movie, apiKey))
   const details =
     tmdbId &&
-    (await tmdbJson(`movie/${tmdbId}`, { append_to_response: "watch/providers,translations" }, apiKey))
+    (await tmdbJson(
+      `movie/${tmdbId}`,
+      { append_to_response: "watch/providers,translations" },
+      apiKey,
+    ))
   if (!details) return { status: "missing", platforms: [], titleEs: null, tmdbId: null }
 
   const providers = details["watch/providers"]?.results?.[COUNTRY]?.flatrate || []

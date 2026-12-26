@@ -24,9 +24,7 @@ export function buildRssUrl(username, proxyBase = import.meta.env.VITE_RSS_PROXY
 
   if (!base) {
     // En dev usa el proxy de Vite; en producción, la función de Vercel incluida.
-    return import.meta.env.PROD
-      ? `/api/rss?user=${user}`
-      : `/rss-proxy/${user}/rss/`
+    return import.meta.env.PROD ? `/api/rss?user=${user}` : `/rss-proxy/${user}/rss/`
   }
 
   if (base.includes("{user}")) return base.replaceAll("{user}", user)

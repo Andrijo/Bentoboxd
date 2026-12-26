@@ -36,7 +36,9 @@ export default function WatchlistPage({ username, profileLoading }) {
     <section className="rd-page" aria-labelledby="rd-watchlist-title">
       <div className="rd-watchlist">
         <div>
-          <h2 id="rd-watchlist-title" className="rd-panel-title">{t.watchlist.title}</h2>
+          <h2 id="rd-watchlist-title" className="rd-panel-title">
+            {t.watchlist.title}
+          </h2>
           <p className="rd-game-profile">@{username}</p>
           <p className="rd-watchlist-text">{t.watchlist.subtitle}</p>
         </div>
@@ -84,7 +86,8 @@ export default function WatchlistPage({ username, profileLoading }) {
                 type="button"
                 className="rd-btn-outline"
                 aria-expanded={showAllPlatforms}
-                onClick={() => setShowAllPlatforms((shown) => !shown)}>
+                onClick={() => setShowAllPlatforms((shown) => !shown)}
+              >
                 {showAllPlatforms
                   ? t.watchlist.showTopPlatforms
                   : t.watchlist.showAllPlatforms(platforms.length)}

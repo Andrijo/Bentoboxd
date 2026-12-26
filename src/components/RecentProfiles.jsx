@@ -15,19 +15,18 @@ export default function RecentProfiles({ profiles, onSelect, onRemove }) {
           color: "var(--c-text-muted)",
           textTransform: "uppercase",
           marginBottom: "16px",
-        }}>
+        }}
+      >
         {t.recents.title}
       </h2>
       <div
         role="group"
         aria-labelledby="rd-recent-title"
-        style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
+        style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}
+      >
         {profiles.map((profile) => (
           <span key={profile} className="rd-profile-chip">
-            <button
-              onClick={() => onSelect(profile)}
-              type="button"
-              className="rd-profile-btn">
+            <button onClick={() => onSelect(profile)} type="button" className="rd-profile-btn">
               @{profile}
             </button>
             <button
@@ -35,7 +34,8 @@ export default function RecentProfiles({ profiles, onSelect, onRemove }) {
               type="button"
               aria-label={t.recents.remove(profile)}
               title={t.recents.removeTitle}
-              className="rd-profile-remove">
+              className="rd-profile-remove"
+            >
               <span aria-hidden="true">✕</span>
             </button>
           </span>

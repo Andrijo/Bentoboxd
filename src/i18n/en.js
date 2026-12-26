@@ -71,7 +71,12 @@ export default {
   header: {
     home: "Bentoboxd, back to start",
     sections: "Sections",
-    tabs: { profile: "Profile", watchlist: "Watchlist", quiz: "Quiz", "higher-lower": "Higher or Lower" },
+    tabs: {
+      profile: "Profile",
+      watchlist: "Watchlist",
+      quiz: "Quiz",
+      "higher-lower": "Higher or Lower",
+    },
     toDarkLabel: "Switch to dark theme",
     toDarkTitle: "Dark theme",
     toLightLabel: "Switch to light theme",
@@ -117,7 +122,8 @@ export default {
   feedErrors: {
     invalidUser: "Invalid username. Use only letters, numbers, hyphens or underscores.",
     offline: "No connection. Check your internet and try again.",
-    notFound: (user) => `We couldn't find @${user} on Letterboxd. Check the name and that the profile is public.`,
+    notFound: (user) =>
+      `We couldn't find @${user} on Letterboxd. Check the name and that the profile is public.`,
     rateLimited: "Too many searches in a row. Wait a minute and try again.",
     upstream: "Letterboxd isn't responding right now. Try again in a few minutes.",
     empty: (user) => `No films found in @${user}'s public diary.`,
@@ -234,7 +240,8 @@ export default {
 
   genrePanel: {
     title: "TOP GENRES",
-    subtitle: (movies, genres) => `${movieCount(movies)} · ${genres} genre${genres === 1 ? "" : "s"}`,
+    subtitle: (movies, genres) =>
+      `${movieCount(movies)} · ${genres} genre${genres === 1 ? "" : "s"}`,
     chartType: "Chart type",
     charts: { donut: "Donut", bar: "Bars", matrix: "Matrix", gauges: "Gauges" },
     loading: "Sorting genres…",

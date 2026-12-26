@@ -21,10 +21,15 @@ export default function StatsSummary({ movies }) {
       area="stats"
       title={t.summary.title}
       subtitle={`${formatMovieCount(stats.total)}${period ? ` · ${period}` : ""}`}
-      bodyStyle={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-      <div style={{
-        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px",
-      }}>
+      bodyStyle={{ display: "flex", flexDirection: "column", gap: "24px" }}
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+          gap: "12px",
+        }}
+      >
         <StatTile
           label={t.common.liked}
           value={stats.likedCount}

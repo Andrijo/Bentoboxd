@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
-import {
-  fetchMetadataFromTMDB,
-  clearMetadataCache,
-  TMDB_CONCURRENCY,
-} from "./tmdb.js"
+import { fetchMetadataFromTMDB, clearMetadataCache, TMDB_CONCURRENCY } from "./tmdb.js"
 import { GENRE_KEYS } from "../constants/genres.js"
 
 function jsonResponse(data, status = 200) {
@@ -69,9 +65,7 @@ describe("fetchMetadataFromTMDB", () => {
     expect(result.actors["Elliot Page"]).toBe(1)
     expect(result.countries["US"]).toBe(1)
     expect(result.platforms.counts["Netflix"]).toBe(1)
-    expect(result.platforms.logos["Netflix"]).toBe(
-      "https://image.tmdb.org/t/p/w45/netflix.png",
-    )
+    expect(result.platforms.logos["Netflix"]).toBe("https://image.tmdb.org/t/p/w45/netflix.png")
     expect(result.rawResults).toHaveLength(1)
     expect(result.rawResults[0]).toMatchObject({
       title: "Inception",
@@ -160,9 +154,7 @@ describe("fetchMetadataFromTMDB", () => {
         if (url.includes("/search/movie")) {
           return jsonResponse({ results: [{ id: 1, genre_ids: [18] }] })
         }
-        return jsonResponse(
-          detailsResponse({ genres: [{ id: 27 }, { id: 53 }] }),
-        )
+        return jsonResponse(detailsResponse({ genres: [{ id: 27 }, { id: 53 }] }))
       }),
     )
 
@@ -345,9 +337,7 @@ describe("fetchMetadataFromTMDB", () => {
   })
 
   it("propaga un error claro cuando TMDB rechaza la API key (401)", async () => {
-    const fetchMock = vi.fn(() =>
-      jsonResponse({ status_message: "Invalid API key" }, 401),
-    )
+    const fetchMock = vi.fn(() => jsonResponse({ status_message: "Invalid API key" }, 401))
     vi.stubGlobal("fetch", fetchMock)
 
     await expect(fetchMetadataFromTMDB(["Inception"])).rejects.toThrow(/401/)
@@ -358,9 +348,7 @@ describe("fetchMetadataFromTMDB", () => {
     const fetchMock = vi.fn((url) => {
       if (url.includes("/search/movie")) {
         return jsonResponse({
-          results: [
-            { id: 438631, release_date: "2021-09-15", genre_ids: [878] },
-          ],
+          results: [{ id: 438631, release_date: "2021-09-15", genre_ids: [878] }],
         })
       }
       return jsonResponse(detailsResponse())
@@ -381,9 +369,7 @@ describe("fetchMetadataFromTMDB", () => {
       if (url.includes("/search/movie")) {
         if (url.includes("year=2021")) return jsonResponse({ results: [] })
         return jsonResponse({
-          results: [
-            { id: 438631, release_date: "2021-09-15", genre_ids: [878] },
-          ],
+          results: [{ id: 438631, release_date: "2021-09-15", genre_ids: [878] }],
         })
       }
       return jsonResponse(detailsResponse())
@@ -445,10 +431,7 @@ describe("fetchMetadataFromTMDB", () => {
               ],
               cast: [],
             },
-            production_countries: [
-              { iso_3166_1: "US" },
-              { iso_3166_1: "GB" },
-            ],
+            production_countries: [{ iso_3166_1: "US" }, { iso_3166_1: "GB" }],
           }),
         )
       }),
@@ -466,9 +449,7 @@ describe("fetchMetadataFromTMDB", () => {
     const fetchMock = vi.fn((url) => {
       if (url.includes("/search/movie")) {
         return jsonResponse({
-          results: [
-            { id: 1, release_date: "1984-12-14", genre_ids: [878] },
-          ],
+          results: [{ id: 1, release_date: "1984-12-14", genre_ids: [878] }],
         })
       }
       return jsonResponse(detailsResponse())
@@ -486,23 +467,17 @@ describe("fetchMetadataFromTMDB", () => {
     const fetchMock = vi.fn((url) => {
       if (url.includes("/search/movie")) {
         return jsonResponse({
-          results: [
-            { id: 11, release_date: "1977-05-25", genre_ids: [878] },
-          ],
+          results: [{ id: 11, release_date: "1977-05-25", genre_ids: [878] }],
         })
       }
       return jsonResponse(detailsResponse())
     })
     vi.stubGlobal("fetch", fetchMock)
 
-    await fetchMetadataFromTMDB([
-      { title: "Star Wars: Episode IV - A New Hope", year: 1977 },
-    ])
+    await fetchMetadataFromTMDB([{ title: "Star Wars: Episode IV - A New Hope", year: 1977 }])
 
     const searchUrl = new URL(fetchMock.mock.calls[0][0], "http://localhost")
-    expect(searchUrl.searchParams.get("query")).toBe(
-      "Star Wars: Episode IV - A New Hope",
-    )
+    expect(searchUrl.searchParams.get("query")).toBe("Star Wars: Episode IV - A New Hope")
   })
 
   it("inicializa todos los géneros en cero sin NaN", async () => {

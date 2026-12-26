@@ -15,8 +15,8 @@ describe("buildDeck", () => {
   })
 
   it("nunca pone dos valores iguales seguidos", () => {
-    const movies = [2000, 2000, 2000, 2001, 2001, 2002, 2003, 2003].map(
-      (year, i) => movie(String(i), year),
+    const movies = [2000, 2000, 2000, 2001, 2001, 2002, 2003, 2003].map((year, i) =>
+      movie(String(i), year),
     )
     for (let seed = 0; seed < 200; seed += 1) {
       const deck = buildDeck(movies, "year", seededRandom(seed))

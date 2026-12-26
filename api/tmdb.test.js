@@ -74,9 +74,7 @@ describe("buildTmdbUpstreamUrl", () => {
     ["search/movie", { query: "x", year: "20101" }],
     ["movie/1", { append_to_response: "credits,images" }],
   ])("rechaza %s con %o", (path, params) => {
-    expect(
-      buildTmdbUpstreamUrl(path, new URLSearchParams(params), "secret"),
-    ).toBeNull()
+    expect(buildTmdbUpstreamUrl(path, new URLSearchParams(params), "secret")).toBeNull()
   })
 })
 
@@ -92,10 +90,7 @@ describe("api/tmdb handler", () => {
     vi.stubGlobal("fetch", fetchMock)
 
     const res = mockRes()
-    await handler(
-      { method: "GET", query: { path: "search/movie", query: "Inception" } },
-      res,
-    )
+    await handler({ method: "GET", query: { path: "search/movie", query: "Inception" } }, res)
 
     expect(res.statusCode).toBe(200)
     expect(res.body).toBe('{"results":[]}')

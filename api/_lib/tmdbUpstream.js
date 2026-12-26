@@ -26,8 +26,7 @@ const ROUTES = [
   {
     pattern: /^movie\/\d{1,10}$/,
     params: {
-      append_to_response: (value) =>
-        value.split(",").every((part) => APPEND_VALUES.has(part)),
+      append_to_response: (value) => value.split(",").every((part) => APPEND_VALUES.has(part)),
       language: isLanguage,
     },
     required: [],

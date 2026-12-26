@@ -71,10 +71,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        "letterboxd_recent_profiles:v1",
-        JSON.stringify(recentProfiles),
-      )
+      localStorage.setItem("letterboxd_recent_profiles:v1", JSON.stringify(recentProfiles))
     } catch {
       // Almacenamiento no disponible (modo privado o cuota llena)
     }
@@ -103,9 +100,7 @@ export default function App() {
                     !m.year ||
                     String(r.queryYear) === String(m.year).trim())),
           )
-          const releaseYear = found?.releaseDate
-            ? parseInt(found.releaseDate.split("-")[0], 10)
-            : 0
+          const releaseYear = found?.releaseDate ? parseInt(found.releaseDate.split("-")[0], 10) : 0
           const fallbackYear = m.year ? parseInt(m.year, 10) : 0
 
           return {
@@ -141,9 +136,7 @@ export default function App() {
 
       // Solo se recuerdan perfiles cuyo feed cargó.
       const user = parseUsername(target)
-      setRecentProfiles((prev) =>
-        [user, ...prev.filter((p) => p !== user)].slice(0, 3),
-      )
+      setRecentProfiles((prev) => [user, ...prev.filter((p) => p !== user)].slice(0, 3))
       // También solo entonces va a la URL, para poder compartirla o recargar.
       writeProfileParam(user)
 
@@ -211,17 +204,13 @@ export default function App() {
   }, [clearProfile])
 
   useEffect(() => {
-    document.title = username && movies.length > 0
-      ? t.app.profileTitle(username)
-      : t.document.title
+    document.title = username && movies.length > 0 ? t.app.profileTitle(username) : t.document.title
   }, [t, username, movies.length])
 
   // `title` conserva el del feed, que es con el que se emparejan los metadatos.
   const displayMovies = useMemo(
     () =>
-      language === "es"
-        ? movies.map((m) => (m.titleEs ? { ...m, title: m.titleEs } : m))
-        : movies,
+      language === "es" ? movies.map((m) => (m.titleEs ? { ...m, title: m.titleEs } : m)) : movies,
     [movies, language],
   )
 
@@ -237,7 +226,8 @@ export default function App() {
         color: "var(--c-text)",
         fontFamily: "var(--font-mono)",
         padding: "0",
-      }}>
+      }}
+    >
       {/* Sin cambiar el hash: useHashRoute lo usa para la página activa. */}
       <a
         href="#contenido"
@@ -245,7 +235,8 @@ export default function App() {
         onClick={(e) => {
           e.preventDefault()
           mainRef.current?.focus()
-        }}>
+        }}
+      >
         {t.app.skipToContent}
       </a>
 
@@ -259,97 +250,99 @@ export default function App() {
       />
 
       <main ref={mainRef} id="contenido" tabIndex={-1} style={{ outline: "none", flex: 1 }}>
-      {/* El perfil solo se oculta para conservar su estado entre pestañas. */}
-      <div hidden={page !== "profile"}>
-        <SearchSection
-          url={url}
-          loading={feedLoading}
-          compact={hasMovies}
-          recentProfiles={recentProfiles.filter((p) => p !== username)}
-          onUrlChange={setUrl}
-          onFetch={handleFetch}
-          onCancel={cancelFeed}
-          onProfileSelect={selectProfile}
-          onProfileRemove={removeRecentProfile}
-        />
-
-        {error && (
-          <ErrorNotice
-            message={error}
-            onRetry={canRetry ? () => handleFetch(url) : undefined}
+        {/* El perfil solo se oculta para conservar su estado entre pestañas. */}
+        <div hidden={page !== "profile"}>
+          <SearchSection
+            url={url}
+            loading={feedLoading}
+            compact={hasMovies}
+            recentProfiles={recentProfiles.filter((p) => p !== username)}
+            onUrlChange={setUrl}
+            onFetch={handleFetch}
+            onCancel={cancelFeed}
+            onProfileSelect={selectProfile}
+            onProfileRemove={removeRecentProfile}
           />
-        )}
 
-        {feedLoading && !hasMovies && <BentoSkeleton />}
+          {error && (
+            <ErrorNotice message={error} onRetry={canRetry ? () => handleFetch(url) : undefined} />
+          )}
+
+          {feedLoading && !hasMovies && <BentoSkeleton />}
+
+          {hasMovies && (
+            <>
+              <ProfileOverview
+                movies={displayMovies}
+                genres={genres}
+                username={username}
+                loading={metaLoading}
+              />
+              <SectionNav showTmdbSections={!genreError} />
+              <MovieViews
+                key={username}
+                movies={displayMovies}
+                movieViewMode={movieViewMode}
+                username={username}
+                onViewModeChange={setMovieViewMode}
+              />
+            </>
+          )}
+
+          <DataPanels
+            showGenrePanel={showGenrePanel}
+            movies={displayMovies}
+            genres={genres}
+            directors={directors}
+            actors={actors}
+            countries={countries}
+            platforms={platforms}
+            photos={photos}
+            coverage={coverage}
+            loadingGenres={metaLoading}
+            genreError={genreError}
+            onRetryMetadata={() => loadMetadata(movies)}
+          />
+
+          <EmptyLanding
+            loading={feedLoading}
+            movies={movies}
+            error={error}
+            recentProfiles={recentProfiles}
+            onProfileSelect={selectProfile}
+            onProfileRemove={removeRecentProfile}
+          />
+        </div>
 
         {hasMovies && (
-          <>
-            <ProfileOverview movies={displayMovies} genres={genres} username={username} loading={metaLoading} />
-            <SectionNav showTmdbSections={!genreError} />
-            <MovieViews
-              key={username}
-              movies={displayMovies}
-              movieViewMode={movieViewMode}
-              username={username}
-              onViewModeChange={setMovieViewMode}
-            />
-          </>
+          <KeepAlive key={`watchlist:${username}`} active={page === "watchlist"}>
+            <WatchlistPage username={username} profileLoading={metaLoading} />
+          </KeepAlive>
         )}
 
-        <DataPanels
-          showGenrePanel={showGenrePanel}
-          movies={displayMovies}
-          genres={genres}
-          directors={directors}
-          actors={actors}
-          countries={countries}
-          platforms={platforms}
-          photos={photos}
-          coverage={coverage}
-          loadingGenres={metaLoading}
-          genreError={genreError}
-          onRetryMetadata={() => loadMetadata(movies)}
-        />
+        {/* Las partidas se conservan entre pestañas y se reinician por perfil. */}
+        {hasMovies && (
+          <KeepAlive key={`higher-lower:${username}`} active={page === "higher-lower"}>
+            <HighLowGame
+              movies={displayMovies}
+              username={username}
+              loading={metaLoading}
+              active={page === "higher-lower"}
+              onBack={() => navigate("profile")}
+            />
+          </KeepAlive>
+        )}
 
-        <EmptyLanding
-          loading={feedLoading}
-          movies={movies}
-          error={error}
-          recentProfiles={recentProfiles}
-          onProfileSelect={selectProfile}
-          onProfileRemove={removeRecentProfile}
-        />
-      </div>
-
-      {hasMovies && (
-        <KeepAlive key={`watchlist:${username}`} active={page === "watchlist"}>
-          <WatchlistPage username={username} profileLoading={metaLoading} />
-        </KeepAlive>
-      )}
-
-      {/* Las partidas se conservan entre pestañas y se reinician por perfil. */}
-      {hasMovies && (
-        <KeepAlive key={`higher-lower:${username}`} active={page === "higher-lower"}>
-          <HighLowGame
-            movies={displayMovies}
-            username={username}
-            loading={metaLoading}
-            active={page === "higher-lower"}
-            onBack={() => navigate("profile")}
-          />
-        </KeepAlive>
-      )}
-
-      {hasMovies && (
-        <KeepAlive key={`quiz:${username}`} active={page === "quiz"}>
-          <Quiz
-            movies={displayMovies}
-            username={username}
-            loading={metaLoading}
-            onBack={() => navigate("profile")}
-          />
-        </KeepAlive>
-      )}
+        {hasMovies && (
+          <KeepAlive key={`quiz:${username}`} active={page === "quiz"}>
+            <Quiz
+              movies={displayMovies}
+              username={username}
+              loading={metaLoading}
+              onBack={() => navigate("profile")}
+            />
+          </KeepAlive>
+        )}
       </main>
 
       <AppFooter />

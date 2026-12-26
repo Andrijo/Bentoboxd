@@ -28,8 +28,8 @@ export default function AppFooter() {
       <p>
         {t.footer.dataFrom} <ExternalLink href="https://letterboxd.com">Letterboxd</ExternalLink>,{" "}
         <ExternalLink href="https://www.themoviedb.org">TMDB</ExternalLink> {t.footer.and}{" "}
-        <ExternalLink href="https://www.justwatch.com">JustWatch</ExternalLink>.
-        {" "}{t.footer.unofficial}
+        <ExternalLink href="https://www.justwatch.com">JustWatch</ExternalLink>.{" "}
+        {t.footer.unofficial}
       </p>
 
       <p>{t.footer.tmdbNotice}</p>

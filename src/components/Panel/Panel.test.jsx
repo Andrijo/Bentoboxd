@@ -16,13 +16,20 @@ describe("Panel", () => {
   })
 
   it("omite el subtítulo cuando es falso", () => {
-    render(<Panel id="rd-panel-demo" area="demo" title="DEMO" subtitle={false}>x</Panel>)
+    render(
+      <Panel id="rd-panel-demo" area="demo" title="DEMO" subtitle={false}>
+        x
+      </Panel>,
+    )
     expect(screen.queryByText("Detalle")).not.toBeInTheDocument()
   })
 })
 
 describe("SegmentedControl", () => {
-  const options = [{ key: "a", label: "A" }, { key: "b", label: "B" }]
+  const options = [
+    { key: "a", label: "A" },
+    { key: "b", label: "B" },
+  ]
 
   it("marca la opción activa y avisa al cambiar", () => {
     const onChange = vi.fn()

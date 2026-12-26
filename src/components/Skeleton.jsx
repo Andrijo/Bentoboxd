@@ -33,7 +33,8 @@ export function BentoSkeleton() {
           flexWrap: "wrap",
           gap: "16px",
           marginBottom: "24px",
-        }}>
+        }}
+      >
         <Skeleton width="min(240px, 100%)" height="14px" />
         <Skeleton width="min(300px, 100%)" height="30px" radius="3px" />
       </div>
@@ -44,13 +45,10 @@ export function BentoSkeleton() {
           gridTemplateColumns: `repeat(${layout.columns}, 1fr)`,
           gridAutoRows: rowHeight(compact),
           gap: "8px",
-        }}>
+        }}
+      >
         {Array.from({ length: VISIBLE_MOVIES }, (_, i) => (
-          <Skeleton
-            key={i}
-            height="100%"
-            style={TILE_SPANS[layout.sizes[i] || 1]}
-          />
+          <Skeleton key={i} height="100%" style={TILE_SPANS[layout.sizes[i] || 1]} />
         ))}
       </div>
     </div>
@@ -87,7 +85,8 @@ export function PanelSkeleton({ variant = "rows", label }) {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
             gap: "12px",
-          }}>
+          }}
+        >
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} height="52px" />
           ))}
@@ -102,7 +101,8 @@ export function PanelSkeleton({ variant = "rows", label }) {
             justifyContent: "center",
             gap: "40px",
             flexWrap: "wrap",
-          }}>
+          }}
+        >
           <Skeleton width="180px" height="180px" radius="50%" />
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "200px" }}>
             {[100, 85, 70, 55, 40].map((w, i) => (

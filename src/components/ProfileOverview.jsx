@@ -4,7 +4,12 @@ import HowCalculated from "./HowCalculated.jsx"
 import { Skeleton } from "./Skeleton.jsx"
 import { computeProfileStats } from "../utils/profileStats.js"
 import { profileHeadline } from "../utils/profileHeadline.js"
-import { formatDuration, formatFeedScope, formatHours, formatMovieCount } from "../utils/formatters.js"
+import {
+  formatDuration,
+  formatFeedScope,
+  formatHours,
+  formatMovieCount,
+} from "../utils/formatters.js"
 import { profileLink } from "../utils/profileUrl.js"
 import { useMessages } from "../i18n/index.js"
 
@@ -49,7 +54,13 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
 
   let hoursTile = null
   if (loading) {
-    hoursTile = <StatTile label={t.overview.timeWatching} value={pending} detail={t.overview.addingRuntimes} />
+    hoursTile = (
+      <StatTile
+        label={t.overview.timeWatching}
+        value={pending}
+        detail={t.overview.addingRuntimes}
+      />
+    )
   } else if (stats.runtimeCount > 0) {
     hoursTile = (
       <StatTile
@@ -62,7 +73,9 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
 
   let tmdbTile = null
   if (loading) {
-    tmdbTile = <StatTile label={t.overview.versusAudience} value={pending} detail={t.overview.comparing} />
+    tmdbTile = (
+      <StatTile label={t.overview.versusAudience} value={pending} detail={t.overview.comparing} />
+    )
   } else if (stats.tmdbDiff !== null) {
     const sign = stats.tmdbDiff > 0 ? "+" : stats.tmdbDiff < 0 ? "−" : ""
     const partial = stats.tmdbCompared < stats.ratedCount
@@ -70,10 +83,9 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
       <StatTile
         label={t.overview.versusAudience}
         value={`${sign}${Math.abs(stats.tmdbDiff).toFixed(1)}`}
-        detail={`${t.overview.verdict[stats.tmdbVerdict]}${partial ? ` (${formatMovieCount(stats.tmdbCompared)})` : ""}`}>
-        <HowCalculated>
-          {t.overview.versusHow}
-        </HowCalculated>
+        detail={`${t.overview.verdict[stats.tmdbVerdict]}${partial ? ` (${formatMovieCount(stats.tmdbCompared)})` : ""}`}
+      >
+        <HowCalculated>{t.overview.versusHow}</HowCalculated>
       </StatTile>
     )
   }
@@ -82,9 +94,11 @@ export default function ProfileOverview({ movies, genres = {}, username, loading
     <section className="rd-overview" aria-labelledby="rd-overview-title">
       <div className="rd-overview-head">
         <div className="rd-overview-intro">
-          <h2 id="rd-overview-title" className="rd-overview-title">@{username}</h2>
+          <h2 id="rd-overview-title" className="rd-overview-title">
+            @{username}
+          </h2>
           <p className="rd-overview-scope">{formatFeedScope(stats)}</p>
-          {headline &&<p className="rd-overview-headline">{headline}</p>}
+          {headline && <p className="rd-overview-headline">{headline}</p>}
         </div>
         <CopyLinkButton username={username} />
       </div>

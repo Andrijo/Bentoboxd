@@ -28,11 +28,7 @@ export function useHashRoute() {
   const navigate = useCallback((next) => {
     if (next === readPage()) return
     const { pathname, search } = window.location
-    window.history.pushState(
-      null,
-      "",
-      next === "profile" ? pathname + search : `#${next}`,
-    )
+    window.history.pushState(null, "", next === "profile" ? pathname + search : `#${next}`)
     setPage(next)
     window.scrollTo(0, 0)
   }, [])

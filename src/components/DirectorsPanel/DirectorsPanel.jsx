@@ -23,33 +23,41 @@ export default function DirectorsPanel({ directors, movies, photos, loading }) {
       area="directors"
       title={t.directorsPanel.title}
       subtitle={hasData && !loading && t.directorsPanel.subtitle}
-      actions={hasData && !loading && (
-        <SegmentedControl
-          label={t.directorsPanel.viewLabel}
-          options={VIEW_KEYS.map((key) => ({ key, label: t.directorsPanel.views[key] }))}
-          value={viewMode}
-          onChange={setViewMode}
-        />
-      )}
-      bodyStyle={{ minHeight: "220px" }}>
+      actions={
+        hasData &&
+        !loading && (
+          <SegmentedControl
+            label={t.directorsPanel.viewLabel}
+            options={VIEW_KEYS.map((key) => ({ key, label: t.directorsPanel.views[key] }))}
+            value={viewMode}
+            onChange={setViewMode}
+          />
+        )
+      }
+      bodyStyle={{ minHeight: "220px" }}
+    >
       {loading && <PanelSkeleton variant="rows" label={t.directorsPanel.loading} />}
 
       {!loading && hasData && (
         <>
-          {viewMode === "cards" && <DirectorCards ranking={ranking} movies={movies} photos={photos} />}
+          {viewMode === "cards" && (
+            <DirectorCards ranking={ranking} movies={movies} photos={photos} />
+          )}
           {viewMode === "hologram" && <DirectorHologram ranking={ranking} />}
         </>
       )}
 
       {!loading && !hasData && (
-        <div style={{
-          textAlign: "center", fontSize: "var(--fs-xs)",
-          color: "var(--c-text-muted)", marginTop: "20px",
-          fontFamily: "var(--font-mono)",
-        }}>
-          {hasDirectors
-            ? t.directorsPanel.noneRepeated
-            : t.directorsPanel.empty}
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "var(--fs-xs)",
+            color: "var(--c-text-muted)",
+            marginTop: "20px",
+            fontFamily: "var(--font-mono)",
+          }}
+        >
+          {hasDirectors ? t.directorsPanel.noneRepeated : t.directorsPanel.empty}
         </div>
       )}
     </Panel>

@@ -45,11 +45,14 @@ export function formatPercent(count, total) {
   return `${total ? Math.round((count / total) * 100) : 0}%`
 }
 
-const watchedDateFormat = perLanguage((locale) => new Intl.DateTimeFormat(locale, {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-}))
+const watchedDateFormat = perLanguage(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+)
 
 /** "2024-05-12" → "12 may 2024". Se arma en hora local para no correr el día. */
 export function formatWatchedDate(isoDate) {
@@ -73,8 +76,9 @@ const monthDate = (key) => {
   return new Date(y, m - 1, 1)
 }
 const monthFormat = perLanguage((locale) => new Intl.DateTimeFormat(locale, { month: "short" }))
-const monthYearFormat = perLanguage((locale) =>
-  new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }))
+const monthYearFormat = perLanguage(
+  (locale) => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }),
+)
 
 /** "2026-03" → "mar". */
 export function formatMonth(key) {

@@ -13,8 +13,15 @@ describe("DonutChart", () => {
 
   it("agrupa los géneros menores en Otro", () => {
     const many = {
-      drama: 9, comedy: 8, horror: 7, action: 6, thriller: 5,
-      romance: 4, animation: 3, documentary: 2, adventure: 1,
+      drama: 9,
+      comedy: 8,
+      horror: 7,
+      action: 6,
+      thriller: 5,
+      romance: 4,
+      animation: 3,
+      documentary: 2,
+      adventure: 1,
     }
     render(<DonutChart genres={many} movieCount={20} />)
     expect(screen.getAllByRole("img")).toHaveLength(7)
