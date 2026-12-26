@@ -30,20 +30,15 @@ export default defineConfig({
     ],
     coverage: {
       provider: "v8",
-      include: [
-        "src/utils/**/*.js",
-        "src/services/**/*.js",
-        "src/hooks/**/*.js",
-        "api/**/*.js",
-      ],
+      include: ["src/utils/**/*.js", "src/services/**/*.js", "src/hooks/**/*.js", "api/**/*.js"],
       reporter: ["text", "json-summary"],
       thresholds: {
         // Suben solos al mejorar la cobertura; en el CI solo se comprueban.
         autoUpdate: process.env.CI ? false : Math.floor,
-        "src/utils/**": { statements: 0, branches: 0, functions: 0, lines: 0 },
-        "src/services/**": { statements: 0, branches: 0, functions: 0, lines: 0 },
-        "src/hooks/**": { statements: 0, branches: 0, functions: 0, lines: 0 },
-        "api/**": { statements: 0, branches: 0, functions: 0, lines: 0 },
+        "src/utils/**": { statements: 98, branches: 95, functions: 97, lines: 98 },
+        "src/services/**": { statements: 93, branches: 79, functions: 96, lines: 95 },
+        "src/hooks/**": { statements: 88, branches: 64, functions: 85, lines: 90 },
+        "api/**": { statements: 79, branches: 74, functions: 88, lines: 80 },
       },
     },
   },
