@@ -34,6 +34,7 @@ Nace como un experimento personal para explorar visualización de datos, integra
   - **Reparto** — Cuadrícula con fotos
   - **Países de producción** — Lista o sectores con banderas
   - **Plataformas de streaming** — Disponibilidad en México (datos de JustWatch)
+- **Watchlist** (`#watchlist`) — Todas las películas de la watchlist pública y en qué plataformas por suscripción están en México, con filtros por plataforma y un enlace para buscar en Netflix las que están ahí. Se carga al abrir la pestaña y muestra los resultados conforme llegan
 - **Explorar los datos** — Al pulsar un género, director, actor, país o plataforma se despliegan sus películas, enlazadas a Letterboxd
 - **Juegos** (páginas propias, enlazables y compatibles con el botón atrás):
   - **Higher or Lower** (`#higher-lower`) — Adivina si la siguiente película tiene mayor/menor rating, popularidad o año (en popularidad solo se muestra cuál gana)
@@ -45,7 +46,7 @@ Nace como un experimento personal para explorar visualización de datos, integra
 - **Diseño responsive** con layout adaptado a móvil
 - **Accesibilidad** — Etiquetas ARIA, anuncios en vivo para los juegos y enlaces externos señalados para lectores de pantalla
 - **Enlaces compartibles** — El perfil va en la URL (`?user=<usuario>`, combinable con `#quiz` o `#higher-lower`): se puede compartir con «Copiar enlace», recargar y navegar con atrás/adelante entre perfiles
-- **Persistencia** — Últimos 3 perfiles guardados en localStorage, disponibles también desde la búsqueda
+- **Persistencia** — Últimos 3 perfiles guardados en localStorage, disponibles también desde la búsqueda, y el streaming de la watchlist durante 24 horas
 
 ## Stack
 
@@ -105,7 +106,7 @@ GitHub Actions (`.github/workflows/ci.yml`) ejecuta `lint`, `test:run` y `build`
 
 ## Despliegue (Vercel)
 
-El RSS de Letterboxd **no permite CORS** y la key de TMDB no debe ir en el bundle, así que en producción la app usa dos funciones serverless listas para Vercel: `api/rss.js` y `api/tmdb.js` (enrutada por `vercel.json`).
+El RSS de Letterboxd **no permite CORS** y la key de TMDB no debe ir en el bundle, así que en producción la app usa cuatro funciones serverless listas para Vercel: `api/rss.js`, `api/watchlist.js`, `api/availability.js` y `api/tmdb.js` (enrutada por `vercel.json`).
 
 1. Importa el repositorio en Vercel (detecta Vite automáticamente).
 2. En **Settings → Environment Variables** define:
@@ -124,7 +125,7 @@ En local solo necesitas `TMDB_API_KEY` en `.env`: `npm run dev` usa los proxies 
 ### Seguridad
 
 - **Cabeceras** (`vercel.json`): CSP estricta (solo scripts propios; imágenes de Letterboxd, TMDB y flagcdn), `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy` y `Permissions-Policy`. El script que aplica el tema vive en `public/theme-init.js` para no necesitar `'unsafe-inline'`.
-- **API** (`api/*`): las respuestas llevan `Content-Security-Policy: default-src 'none'; sandbox` y un límite de peticiones por IP (20/min en el RSS, 240/min en TMDB). El límite es en memoria por instancia: para algo estricto, añade una regla de rate limit en el firewall de Vercel.
+- **API** (`api/*`): las respuestas llevan `Content-Security-Policy: default-src 'none'; sandbox` y un límite de peticiones por IP (20/min en el RSS, 120/min en la watchlist, 60 lotes/min en su disponibilidad, 240/min en TMDB). El límite es en memoria por instancia: para algo estricto, añade una regla de rate limit en el firewall de Vercel.
 - **CORS**: `/api/rss` solo responde al mismo origen. Si sirves el frontend desde otro dominio, define `RSS_ALLOWED_ORIGIN` con ese origen.
 - Si mueves algún proxy a otro dominio (`VITE_RSS_PROXY_URL` o `VITE_TMDB_PROXY_URL` absolutos), añádelo a `connect-src` en la CSP de `vercel.json`.
 
@@ -134,10 +135,14 @@ En local solo necesitas `TMDB_API_KEY` en `.env`: `npm run dev` usa los proxies 
 api/
 ├── rss.js                   # Proxy serverless del RSS (Vercel)
 ├── tmdb.js                  # Proxy serverless de TMDB (Vercel)
+├── availability.js          # Streaming de un lote de películas (Vercel)
+├── watchlist.js             # Watchlist pública en JSON, por páginas (Vercel)
 └── _lib/
     ├── apiHeaders.js        # Cabeceras de seguridad y respuesta 429
     ├── rateLimit.js         # Límite de peticiones por IP
-    └── tmdbUpstream.js      # Rutas permitidas de TMDB (prod y dev)
+    ├── availability.js      # Consulta un lote en TMDB (prod y dev)
+    ├── tmdbUpstream.js      # Rutas permitidas de TMDB (prod y dev)
+    └── watchlistPage.js     # Lee una página de la watchlist (prod y dev)
 
 src/
 ├── App.jsx                  # Componente principal
@@ -175,16 +180,20 @@ src/
 │   ├── PlatformsPanel/      # Plataformas de streaming
 │   ├── TopRatedPanel/       # Mejor calificados del perfil
 │   ├── OpinionsPanel/       # Opiniones impopulares (vs TMDB)
+│   ├── WatchlistPage/       # Streaming de la watchlist (#watchlist)
 │   └── Quiz/                # Página de quiz (#quiz)
 ├── hooks/                   # Custom hooks
 │   ├── useLetterboxdFeed.js # Fetch y parse de RSS
 │   ├── useTMDBMetadata.js   # Fetch de metadatos TMDB
-│   ├── useHashRoute.js      # Páginas por hash (#quiz, #higher-lower)
+│   ├── useWatchlist.js      # Watchlist con sus plataformas
+│   ├── useHashRoute.js      # Páginas por hash (#watchlist, #quiz, #higher-lower)
 │   ├── useGridColumns.js    # Columnas según el ancho disponible
 │   ├── useTheme.js          # Tema claro/oscuro con persistencia
 │   └── useOverscrollColor.js # Color del rebote de overscroll
 ├── services/                # Servicios API
+│   ├── http.js              # Reintentos y concurrencia compartidos
 │   ├── letterboxd.js        # Parseo de RSS
+│   ├── watchlist.js         # Cliente de la watchlist
 │   └── tmdb.js              # Cliente TMDB
 ├── constants/               # Constantes y mapeos
 ├── i18n/                    # Idioma activo y diccionarios (es, en)

@@ -71,7 +71,7 @@ export default {
   header: {
     home: "Bentoboxd, volver al inicio",
     sections: "Secciones",
-    tabs: { profile: "Perfil", quiz: "Quiz", "higher-lower": "Higher or Lower" },
+    tabs: { profile: "Perfil", watchlist: "Watchlist", quiz: "Quiz", "higher-lower": "Higher or Lower" },
     toDarkLabel: "Cambiar a tema oscuro",
     toDarkTitle: "Tema oscuro",
     toLightLabel: "Cambiar a tema claro",
@@ -278,6 +278,31 @@ export default {
     clearFilter: "Quitar filtro",
     loading: "Buscando plataformas…",
     empty: "Ninguna de estas películas está en streaming por suscripción en México",
+  },
+
+  watchlist: {
+    title: "WATCHLIST",
+    subtitle: "Streaming por suscripción en México · Datos de JustWatch",
+    loadingList: "Leyendo la watchlist…",
+    progress: (done, total) => `Buscando plataformas: ${done} de ${total}`,
+    summary: (available, total) => `${available} de ${movieCount(total)} en streaming`,
+    platforms: "Plataformas",
+    showAllPlatforms: (n) => `Ver las ${n} plataformas`,
+    showTopPlatforms: "Ver solo las principales",
+    filterLabel: "Películas de la watchlist",
+    filters: { available: "En streaming", unavailable: "Sin streaming", all: "Todas" },
+    noStreaming: "Sin streaming",
+    searchOnNetflix: "Buscar en Netflix",
+    searchTitleOnNetflix: (title) => `Buscar en Netflix: ${title}`,
+    missing: "No aparece en TMDB",
+    failed: "Sin respuesta de TMDB",
+    failedCount: (n) => `TMDB no respondió para ${movieCount(n)}.`,
+    noMatches: "Ninguna película en este grupo.",
+    empty: (user) => `La watchlist de @${user} está vacía o no es pública.`,
+    errors: {
+      notFound: (user) => `No encontramos la watchlist de @${user}. Puede que no sea pública.`,
+      upstream: () => "No pudimos leer la watchlist de Letterboxd. Inténtalo de nuevo en unos minutos.",
+    },
   },
 
   opinionsPanel: {

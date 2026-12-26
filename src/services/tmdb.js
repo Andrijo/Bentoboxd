@@ -1,5 +1,7 @@
 import { GENRE_KEYS, OTHER_GENRE, TMDB_GENRES } from "../constants/genres.js"
 import { getLocale } from "../i18n/index.js"
+import { fetchWithRetry, mapWithConcurrency } from "./http.js"
+import { pickBestResult, spanishTitle } from "../utils/tmdbMatching.js"
 
 const AUTH_ERROR =
   "TMDB rechazó la API key (401). Revisa que TMDB_API_KEY esté definida en el servidor (o en .env en local)."
@@ -11,10 +13,6 @@ const TMDB_PROXY_URL = (
 const SEARCH_URL = `${TMDB_PROXY_URL}/search/movie`
 const DETAILS_URL = `${TMDB_PROXY_URL}/movie`
 const PERSON_PHOTO_URL = "https://image.tmdb.org/t/p/w185"
-const REQUEST_TIMEOUT_MS = 6000
-const MAX_RETRIES = 2
-const BASE_BACKOFF_MS = 400
-const MAX_RETRY_DELAY_MS = 5000
 
 /** Máximo de películas procesadas en paralelo (cada una hace 2-3 requests). */
 export const TMDB_CONCURRENCY = 5
@@ -28,111 +26,10 @@ function tmdbAuthError() {
   return error
 }
 
-function createAbortError() {
-  const error = new Error("Aborted")
-  error.name = "AbortError"
-  return error
-}
-
-function createTimeoutError() {
-  const error = new Error("TMDB tardó demasiado en responder")
-  error.name = "TimeoutError"
-  return error
-}
-
-function sleep(ms, signal) {
-  if (signal?.aborted) {
-    return Promise.reject(signal.reason || createAbortError())
-  }
-
-  return new Promise((resolve, reject) => {
-    const id = setTimeout(() => {
-      signal?.removeEventListener("abort", onAbort)
-      resolve()
-    }, ms)
-
-    function onAbort() {
-      clearTimeout(id)
-      reject(signal.reason || createAbortError())
-    }
-
-    signal?.addEventListener("abort", onAbort, { once: true })
-  })
-}
-
-/**
- * Hace una petición con timeout propio, combinado con la señal externa.
- * El timeout se limpia siempre para no dejar timers colgando.
- */
-async function fetchWithTimeout(url, signal) {
-  const controller = new AbortController()
-  const timeoutId = setTimeout(
-    () => controller.abort(createTimeoutError()),
-    REQUEST_TIMEOUT_MS,
-  )
-
-  const onAbort = () => controller.abort(signal.reason || createAbortError())
-  if (signal) {
-    if (signal.aborted) onAbort()
-    else signal.addEventListener("abort", onAbort, { once: true })
-  }
-
-  try {
-    return await fetch(url, { signal: controller.signal })
-  } finally {
-    clearTimeout(timeoutId)
-    signal?.removeEventListener("abort", onAbort)
-  }
-}
-
-function isRetryableStatus(status) {
-  return status === 429 || status >= 500
-}
-
-/**
- * Reintenta con backoff exponencial los errores transitorios (429, 5xx,
- * red o timeout). Un 401 se propaga de inmediato.
- */
-async function fetchWithRetry(url, signal) {
-  let attempt = 0
-
-  while (true) {
-    let res
-
-    try {
-      res = await fetchWithTimeout(url, signal)
-    } catch (error) {
-      // Si el usuario canceló, no reintentes.
-      if (signal?.aborted) throw signal.reason || error
-
-      // Un timeout ya consumió el presupuesto de espera: no lo repitas.
-      if (error.name === "TimeoutError") throw error
-
-      if (attempt < MAX_RETRIES) {
-        await sleep(BASE_BACKOFF_MS * 2 ** attempt, signal)
-        attempt += 1
-        continue
-      }
-
-      throw error
-    }
-
-    if (res.status === 401) throw tmdbAuthError()
-    if (res.ok) return res
-
-    if (!isRetryableStatus(res.status) || attempt >= MAX_RETRIES) {
-      return res
-    }
-
-    const retryAfterHeader = res.headers?.get?.("Retry-After")
-    const retryAfter = retryAfterHeader ? Number(retryAfterHeader) : NaN
-    const delay = Number.isFinite(retryAfter)
-      ? Math.min(retryAfter * 1000, MAX_RETRY_DELAY_MS)
-      : BASE_BACKOFF_MS * 2 ** attempt
-
-    await sleep(delay, signal)
-    attempt += 1
-  }
+async function fetchTmdb(url, options) {
+  const res = await fetchWithRetry(url, options)
+  if (res.status === 401) throw tmdbAuthError()
+  return res
 }
 
 /** Vacía la caché en memoria (tests o cambio de contexto). */
@@ -183,64 +80,24 @@ function pickGenres(movieInfo, detailsData) {
 }
 
 /**
- * Título en español: el original si la película es en español y, si no, el de
- * México o el de otro país. Sin traducción devuelve null: `title` de TMDB
- * caería al idioma original, que puede ser ilegible (japonés, coreano…).
- */
-function spanishTitle(details) {
-  if (details.original_language === "es") return details.original_title || null
-
-  const spanish = (details.translations?.translations || []).filter(
-    (translation) => translation.iso_639_1 === "es" && translation.data?.title,
-  )
-  const best = spanish.find((translation) => translation.iso_3166_1 === "MX") || spanish[0]
-  return best?.data.title || null
-}
-
-/**
- * Elige el resultado cuyo estreno se acerca más al año del RSS.
- * Si no hay año o ninguno está a ±1 año, mantiene el primer resultado.
- */
-function pickBestResult(results, year) {
-  if (!year) return results[0]
-
-  let best = null
-  let bestDiff = Infinity
-
-  for (const result of results) {
-    if (!result.release_date) continue
-    const releaseYear = Number(result.release_date.slice(0, 4))
-    if (!Number.isFinite(releaseYear)) continue
-
-    const diff = Math.abs(releaseYear - year)
-    if (diff < bestDiff) {
-      best = result
-      bestDiff = diff
-    }
-  }
-
-  return best && bestDiff <= 1 ? best : results[0]
-}
-
-/**
  * Busca una película. Devuelve [] si no hay resultados y null si la petición
  * falla, para no cachear errores transitorios.
  */
-async function searchMovies(title, year, signal) {
+async function searchMovies(title, year, options) {
   const params = new URLSearchParams({
     query: title,
     language: getLocale(),
   })
   if (year) params.set("year", String(year))
 
-  const res = await fetchWithRetry(`${SEARCH_URL}?${params}`, signal)
+  const res = await fetchTmdb(`${SEARCH_URL}?${params}`, options)
   if (!res.ok) return null
 
   const data = await res.json()
   return data?.results || []
 }
 
-async function fetchOne({ title, year, tmdbId }, signal) {
+async function fetchOne({ title, year, tmdbId }, options) {
   const key = movieCacheKey({ title, year, tmdbId })
   if (metadataCache.has(key)) return metadataCache.get(key)
 
@@ -248,12 +105,12 @@ async function fetchOne({ title, year, tmdbId }, signal) {
   // cortos u otras películas homónimas del mismo año.
   let movieInfo = null
   if (!tmdbId) {
-    let results = await searchMovies(title, year, signal)
+    let results = await searchMovies(title, year, options)
     if (results === null) return null
 
     // Si el año del RSS no coincide con el de TMDB, reintenta sin filtro.
     if (year && results.length === 0) {
-      results = await searchMovies(title, null, signal)
+      results = await searchMovies(title, null, options)
       if (results === null) return null
     }
 
@@ -266,9 +123,9 @@ async function fetchOne({ title, year, tmdbId }, signal) {
   }
 
   const movieId = tmdbId || movieInfo.id
-  const detailsRes = await fetchWithRetry(
+  const detailsRes = await fetchTmdb(
     `${DETAILS_URL}/${movieId}?append_to_response=credits,watch/providers,translations&language=${getLocale()}`,
-    signal,
+    options,
   )
 
   if (!detailsRes.ok) return null
@@ -339,29 +196,6 @@ function personPhotos(people) {
   )
 }
 
-/** Ejecuta `mapper` sobre `items` con un máximo de `limit` en paralelo. */
-async function mapWithConcurrency(items, limit, mapper) {
-  const results = new Array(items.length)
-  let nextIndex = 0
-
-  async function worker() {
-    while (true) {
-      const index = nextIndex
-      nextIndex += 1
-      if (index >= items.length) return
-      results[index] = await mapper(items[index])
-    }
-  }
-
-  const workers = Array.from(
-    { length: Math.min(limit, items.length) },
-    () => worker(),
-  )
-
-  await Promise.all(workers)
-  return results
-}
-
 export async function fetchMetadataFromTMDB(movies, { signal } = {}) {
   // Se deriva de GENRE_KEYS para no duplicar la lista de géneros.
   const genreCounts = Object.fromEntries(GENRE_KEYS.map((genre) => [genre, 0]))
@@ -386,7 +220,7 @@ export async function fetchMetadataFromTMDB(movies, { signal } = {}) {
       if (fatalError) return null
 
       try {
-        return await fetchOne(movie, signal)
+        return await fetchOne(movie, { signal })
       } catch (e) {
         if (e.code === "TMDB_AUTH" || e.name === "AbortError") {
           fatalError = e

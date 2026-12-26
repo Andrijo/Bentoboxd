@@ -470,6 +470,21 @@ input:focus-visible {
 .rd-drilldown a:hover .rd-drilldown-name, .rd-drilldown a:focus-visible .rd-drilldown-name { text-decoration: underline; }
 .rd-drilldown-name { min-width: 0; overflow-wrap: anywhere; }
 .rd-drilldown-meta { flex-shrink: 0; color: var(--c-text-muted); font-variant-numeric: tabular-nums; }
+.rd-watchlist { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; font-family: var(--font-mono); }
+.rd-watchlist > .rd-btn-outline, .rd-watchlist > .rd-segmented { justify-self: start; }
+.rd-watchlist li { content-visibility: auto; contain-intrinsic-size: auto 36px; }
+.rd-watchlist-netflix li { display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: center; column-gap: 16px; }
+.rd-watchlist .rd-watchlist-search { justify-self: end; justify-content: center; align-items: center; padding: 4px 10px; border: 1px solid rgb(var(--fg-rgb) / 0.3); border-radius: var(--radius-sm); white-space: nowrap; }
+.rd-watchlist .rd-watchlist-search:hover { border-color: rgb(var(--fg-rgb) / 0.6); }
+@media (max-width: 640px) {
+  .rd-watchlist-netflix li { grid-template-columns: minmax(0, 1fr); }
+  .rd-watchlist .rd-watchlist-search { min-height: 44px; margin-bottom: 8px; }
+}
+.rd-watchlist-text { font-size: var(--fs-xs); color: var(--c-text-muted); }
+.rd-watchlist-progress { width: 100%; height: 6px; accent-color: var(--c-text-bright); }
+.rd-watchlist-platforms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+@media (max-width: 640px) { .rd-watchlist-platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+.rd-watchlist .rd-drilldown-meta { flex-shrink: 1; max-width: 55%; text-align: right; overflow-wrap: anywhere; }
 .rd-movie-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 24px; }
 .rd-movie-filters .rd-btn-outline[aria-pressed="true"] { background: var(--c-text-bright); border-color: var(--c-text-bright); color: var(--c-on-text); }
 .rd-filter { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-xs); letter-spacing: 1px; color: var(--c-text-muted); }
@@ -543,10 +558,12 @@ input:focus-visible {
   .rd-header-nav {
     order: 1;
     flex-basis: 100% !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
   }
-  /* Las 3 pestañas en una fila aun a 360px ("Higher or Lower" es la más larga). */
+  /* Las 4 pestañas en una fila aun a 360px ("Higher or Lower" es la más larga). */
   .rd-tab {
-    padding: 0 10px !important;
+    padding: 0 6px !important;
     letter-spacing: 1px !important;
     flex-basis: auto !important;
   }
