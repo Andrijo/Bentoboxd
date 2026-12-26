@@ -23,6 +23,8 @@ function monthRange(first, last) {
 /**
  * Películas y nota media de cada mes según `watchedDate`, incluidos los meses
  * sin películas. `average` es null si en ese mes nada tiene calificación.
+ *
+ * @param {import("../types.js").Movie[]} movies
  */
 export function computeMonthlyStats(movies) {
   const byMonth = new Map()
@@ -32,7 +34,7 @@ export function computeMonthlyStats(movies) {
     const key = watchedDate.slice(0, 7)
     const month = byMonth.get(key) || { count: 0, ratings: [] }
     month.count += 1
-    if (rating > 0) month.ratings.push(rating)
+    if (rating) month.ratings.push(rating)
     byMonth.set(key, month)
   }
 

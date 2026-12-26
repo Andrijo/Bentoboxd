@@ -6,6 +6,11 @@ const MAX_RETRY_DELAY_MS = 5000
 /** Cubre la ventana de un minuto del límite de los proxies, para cargas largas. */
 export const RATE_LIMIT_WAIT_MS = 60_000
 
+/** Error con un `code` que los hooks traducen a un aviso. */
+export function codedError(message, code) {
+  return Object.assign(new Error(message), { code })
+}
+
 function createAbortError() {
   const error = new Error("Aborted")
   error.name = "AbortError"
@@ -23,7 +28,8 @@ function sleep(ms, signal) {
     return Promise.reject(signal.reason || createAbortError())
   }
 
-  return new Promise((resolve, reject) => {
+  /** @type {Promise<void>} */
+  const pause = new Promise((resolve, reject) => {
     const id = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort)
       resolve()
@@ -36,6 +42,7 @@ function sleep(ms, signal) {
 
     signal?.addEventListener("abort", onAbort, { once: true })
   })
+  return pause
 }
 
 /**
@@ -67,6 +74,9 @@ function isRetryableStatus(status) {
 /**
  * Reintenta con backoff exponencial los errores transitorios (429, 5xx,
  * red). Un `Retry-After` se respeta hasta `maxRetryDelay`.
+ *
+ * @param {string | URL} url
+ * @param {import("../types.js").RequestOptions} [options]
  */
 export async function fetchWithRetry(
   url,

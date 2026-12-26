@@ -27,6 +27,7 @@ function isValidMovie(movie) {
 /** JSON de TMDB, o null si la ruta no existe. */
 async function tmdbJson(path, params, apiKey) {
   const url = buildTmdbUpstreamUrl(path, new URLSearchParams(params), apiKey)
+  if (!url) throw new Error(`Ruta de TMDB no permitida: ${path}`)
   const res = await fetchWithRetry(url)
   if (res.status === 401) throw new TmdbAuthError()
   if (res.status === 404) return null

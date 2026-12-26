@@ -1,6 +1,6 @@
 import { GENRE_KEYS, OTHER_GENRE, TMDB_GENRES } from "../constants/genres.js"
 import { getLocale } from "../i18n/index.js"
-import { fetchWithRetry, mapWithConcurrency } from "./http.js"
+import { codedError, fetchWithRetry, mapWithConcurrency } from "./http.js"
 import { pickBestResult, spanishTitle } from "../utils/tmdbMatching.js"
 
 const AUTH_ERROR =
@@ -18,15 +18,9 @@ export const TMDB_CONCURRENCY = 5
 const metadataCache = new Map()
 const platformLogoCache = new Map()
 
-function tmdbAuthError() {
-  const error = new Error(AUTH_ERROR)
-  error.code = "TMDB_AUTH"
-  return error
-}
-
 async function fetchTmdb(url, options) {
   const res = await fetchWithRetry(url, options)
-  if (res.status === 401) throw tmdbAuthError()
+  if (res.status === 401) throw codedError(AUTH_ERROR, "TMDB_AUTH")
   return res
 }
 
@@ -101,6 +95,7 @@ async function fetchOne({ title, year, tmdbId }, options) {
 
   // Con el ID del feed no hace falta buscar: el título puede coincidir con
   // cortos u otras películas homónimas del mismo año.
+  /** @type {{ id: number, genre_ids?: number[] } | null} */
   let movieInfo = null
   if (!tmdbId) {
     let results = await searchMovies(title, year, options)
@@ -120,7 +115,7 @@ async function fetchOne({ title, year, tmdbId }, options) {
     movieInfo = pickBestResult(results, year)
   }
 
-  const movieId = tmdbId || movieInfo.id
+  const movieId = tmdbId || movieInfo?.id
   const detailsRes = await fetchTmdb(
     `${DETAILS_URL}/${movieId}?append_to_response=credits,watch/providers,translations&language=${getLocale()}`,
     options,
@@ -185,6 +180,10 @@ function personPhotos(people) {
   )
 }
 
+/**
+ * @param {(string | Partial<import("../types.js").Movie>)[]} movies
+ * @param {{ signal?: AbortSignal }} [options]
+ */
 export async function fetchMetadataFromTMDB(movies, { signal } = {}) {
   // Se deriva de GENRE_KEYS para no duplicar la lista de géneros.
   const genreCounts = Object.fromEntries(GENRE_KEYS.map((genre) => [genre, 0]))

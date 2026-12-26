@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "strictNullChecks": true,
+    "maxNodeModuleJsDepth": 0,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "skipLibCheck": true
+  },
+  "include": ["src/utils/**/*.js", "src/services/**/*.js", "api/**/*.js"],
+  "exclude": ["**/*.test.js"]
+}
