@@ -131,7 +131,7 @@ function GuessControls({ disabled, onGuess }) {
         type="button"
         disabled={disabled}
         aria-label={t.highLow.higherLabel}
-        title="Higher (↑)"
+        title={`${t.highLow.higherLabel} (↑)`}
         className="rd-hlg-arrow rd-hlg-arrow-up"
       >
         <svg viewBox="0 0 60 50.51" aria-hidden="true">
@@ -156,7 +156,7 @@ function GuessControls({ disabled, onGuess }) {
         type="button"
         disabled={disabled}
         aria-label={t.highLow.lowerLabel}
-        title="Lower (↓)"
+        title={`${t.highLow.lowerLabel} (↓)`}
         className="rd-hlg-arrow rd-hlg-arrow-down"
       >
         <svg viewBox="0 0 60 50.51" aria-hidden="true">

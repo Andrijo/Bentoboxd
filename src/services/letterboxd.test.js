@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   isValidUsername,
+  parseShortLink,
   parseUsername,
   buildRssUrl,
   extractPoster,
@@ -8,6 +9,20 @@ import {
   safeFilmLink,
   safePosterUrl,
 } from "./letterboxd.js"
+
+describe("parseShortLink", () => {
+  it("extrae el código de un enlace boxd.it", () => {
+    expect(parseShortLink("https://boxd.it/aBc1")).toBe("aBc1")
+    expect(parseShortLink(" boxd.it/aBc1/ ")).toBe("aBc1")
+  })
+
+  it("devuelve null para lo demás", () => {
+    expect(parseShortLink("ana")).toBeNull()
+    expect(parseShortLink("https://letterboxd.com/ana")).toBeNull()
+    expect(parseShortLink("https://boxd.it/../x")).toBeNull()
+    expect(parseShortLink(undefined)).toBeNull()
+  })
+})
 
 describe("parseUsername", () => {
   it("extrae el usuario de una URL completa de Letterboxd", () => {

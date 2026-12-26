@@ -1,19 +1,17 @@
-import { useState } from "react"
 import DonutChart from "./DonutChart.jsx"
 import BarChart from "./BarChart.jsx"
-import MatrixChart from "./MatrixChart.jsx"
-import GaugesChart from "./GaugesChart.jsx"
 import GenreList from "./GenreList.jsx"
 import { PanelSkeleton } from "../Skeleton.jsx"
 import Panel from "../Panel/Panel.jsx"
 import SegmentedControl from "../Panel/SegmentedControl.jsx"
+import { usePreference } from "../../hooks/usePreference.js"
 import { useMessages } from "../../i18n/index.js"
 
-const CHART_KEYS = ["donut", "bar", "matrix", "gauges"]
+const CHART_KEYS = ["donut", "bar"]
 
 export default function GenrePanel({ genres, movieCount, movies, loadingGenres }) {
   const t = useMessages()
-  const [chartType, setChartType] = useState("donut")
+  const [chartType, setChartType] = usePreference("genreChart", CHART_KEYS)
 
   const total = Object.values(genres || {}).reduce((a, b) => a + b, 0)
   const hasData = total > 0
@@ -23,6 +21,7 @@ export default function GenrePanel({ genres, movieCount, movies, loadingGenres }
   return (
     <Panel
       id="rd-panel-generos"
+      usesTmdb
       area="genres"
       title={t.genrePanel.title}
       subtitle={hasData && t.genrePanel.subtitle(movieCount, genreCount)}
@@ -52,8 +51,6 @@ export default function GenrePanel({ genres, movieCount, movies, loadingGenres }
         <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
           {chartType === "donut" && <DonutChart genres={genres} movieCount={movieCount} />}
           {chartType === "bar" && <BarChart genres={genres} />}
-          {chartType === "matrix" && <MatrixChart genres={genres} movieCount={movieCount} />}
-          {chartType === "gauges" && <GaugesChart genres={genres} />}
         </div>
       )}
 
@@ -66,7 +63,7 @@ export default function GenrePanel({ genres, movieCount, movies, loadingGenres }
           style={{
             fontSize: "var(--fs-xs)",
             color: "var(--c-text-muted)",
-            letterSpacing: "2px",
+            letterSpacing: "0.5px",
             fontFamily: "var(--font-mono)",
           }}
         >

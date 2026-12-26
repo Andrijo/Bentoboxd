@@ -38,8 +38,7 @@ html[data-edge="bottom"] {
 
   /* ── Escala tipográfica ─────────────────────────────────────
      Usa var(--fs-*) en lugar de tamaños sueltos. */
-  --fs-2xs: 0.65rem; /* micro labels (antes 0.5–0.65) */
-  --fs-xs: 0.75rem; /* cuerpo/labels mono */
+  --fs-xs: 0.75rem; /* mínimo: cuerpo y etiquetas */
   --fs-sm: 0.85rem; /* secundario (antes 0.8–0.9) */
   --fs-base: 1rem;
   --fs-md: 1.25rem; /* énfasis (antes 1.1–1.25) */
@@ -67,7 +66,6 @@ html[data-edge="bottom"] {
   --c-inset-strong: #333333;
   --c-surface: rgb(var(--fg-rgb) / 0.03);
   --c-card: #111111;
-  --c-terminal: #111111;
   --c-arrow: #beb8ad;
   --c-arrow-hover: #f6f4ee;
   --ramp-1: color-mix(in srgb, #f6f4ee 100%, #333333);
@@ -111,7 +109,7 @@ html[data-edge="bottom"] {
   --ramp-10: color-mix(in srgb, #111111 10%, #beb8ad);
 }
 
-/* Isla que conserva el aspecto oscuro en ambos temas (terminal). */
+/* Isla que conserva el aspecto oscuro en ambos temas (tarjetas de película). */
 .rd-keep-dark {
   --fg-rgb: 246 244 238;
   --accent-rgb: 246 244 238;
@@ -276,22 +274,71 @@ input:focus-visible {
   color: var(--c-text-bright);
   line-height: 1;
 }
-.rd-bento-panels {
+.rd-panels {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "stats" "monthly" "genres" "platforms" "opinions" "directors" "actors" "toprated" "countries";
   gap: 24px;
-  margin: 0 var(--gutter) 40px;
+  margin: 24px var(--gutter);
+}
+.rd-panels-top {
+  grid-template-areas: "stats" "monthly" "genres";
+}
+.rd-panels-rest {
+  grid-template-areas: "opinions" "toprated" "countries" "directors" "actors" "platforms";
 }
 @media (min-width: 900px) {
-  .rd-bento-panels {
+  .rd-panels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "stats genres" "monthly genres" "platforms genres" "opinions opinions" "directors actors" "toprated countries";
+  }
+  .rd-panels-top {
+    grid-template-areas: "stats genres" "monthly genres";
+  }
+  .rd-panels-rest {
+    grid-template-areas: "opinions opinions" "toprated countries" "directors actors" "platforms platforms";
   }
 }
-.rd-bento-panels[data-partial] {
+.rd-panels-top[data-partial] {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "stats" "monthly";
+}
+.rd-panel-coverage {
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+.rd-games-cta {
+  margin: 0 var(--gutter) 40px;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.rd-games-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: normal;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  color: var(--c-text-bright);
+}
+.rd-games-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.rd-games-actions button {
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
 }
 .rd-sr-only {
   position: absolute;
@@ -497,7 +544,7 @@ input:focus-visible {
 }
 .rd-language-toggle {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   letter-spacing: 1px;
 }
 .rd-theme-toggle {
@@ -517,7 +564,7 @@ input:focus-visible {
   padding: 48px 0;
   text-align: center;
   font-size: var(--fs-xs);
-  letter-spacing: 2px;
+  letter-spacing: 0.5px;
   color: rgb(var(--fg-rgb) / 0.65);
 }
 .rd-hlg {
@@ -567,7 +614,7 @@ input:focus-visible {
   background: var(--c-card);
   border: 1px solid rgb(var(--fg-rgb) / 0.2);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--c-text);
 }
 .rd-person-avatar[data-compact] {
@@ -575,7 +622,7 @@ input:focus-visible {
   height: 36px;
 }
 .rd-person-avatar[data-compact] .rd-person-initials {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 .rd-person-avatar[data-compact] .rd-person-rank {
   min-width: 18px;
@@ -650,25 +697,6 @@ input:focus-visible {
   align-items: center;
   cursor: pointer;
   transition: background 0.2s;
-}
-.rd-terminal-box {
-  background: var(--c-terminal);
-  border: 1px solid rgb(var(--fg-rgb) / 0.2);
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  font-family: var(--font-mono);
-  position: relative;
-  overflow: hidden;
-}
-.rd-terminal-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(rgba(17, 17, 17, 0) 50%, rgba(17, 17, 17, 0.25) 50%);
-  background-size: 100% 4px;
-  pointer-events: none;
 }
 .rd-quiz {
   max-width: 460px;
@@ -882,7 +910,7 @@ input:focus-visible {
   color: var(--c-text);
   padding: 12px 20px;
   font-size: 0.75rem;
-  letter-spacing: 2px;
+  letter-spacing: 0.5px;
   cursor: pointer;
 }
 .rd-search-hint {
@@ -1285,19 +1313,45 @@ input:focus-visible {
   top: 0;
   z-index: 10;
   margin-top: 20px;
-  padding: 8px var(--gutter);
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
   background: var(--bg-top) linear-gradient(to bottom, var(--bg-top), var(--bg-bottom)) fixed;
   border-block: 1px solid rgb(var(--fg-rgb) / 0.06);
 }
-.rd-section-nav::-webkit-scrollbar {
+.rd-section-band {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  position: relative;
+  padding: 8px var(--gutter);
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+}
+.rd-section-band[data-more-start] {
+  --fade-start: 48px;
+}
+.rd-section-band[data-more-end] {
+  --fade-end: 48px;
+}
+.rd-section-band::-webkit-scrollbar {
   display: none;
 }
-.rd-section-nav button {
+.rd-section-band > div {
+  display: flex;
   flex-shrink: 0;
+  gap: 4px;
+}
+.rd-section-band > div + div {
+  padding-left: 8px;
+  border-left: 1px solid rgb(var(--fg-rgb) / 0.15);
+}
+.rd-section-nav button {
   min-height: 40px;
   padding: 0 12px;
   background: none;
@@ -1306,12 +1360,18 @@ input:focus-visible {
   color: var(--c-text-muted);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 .rd-section-nav button:hover {
+  color: var(--c-text-bright);
+}
+.rd-section-nav button[aria-current] {
+  background: rgb(var(--fg-rgb) / 0.1);
   color: var(--c-text-bright);
 }
 /* Deja a la vista el título al que lleva el índice fijo. */
@@ -1415,7 +1475,7 @@ input:focus-visible {
   padding: 11px 16px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 2px;
+  letter-spacing: 0.5px;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.2s;
@@ -1444,7 +1504,7 @@ input:focus-visible {
   border-radius: var(--radius-md);
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 2px;
+  letter-spacing: 0.5px;
   transition: all 0.2s;
   width: 160px;
   text-align: center;
@@ -1501,9 +1561,6 @@ input:focus-visible {
   .rd-timeline-index {
     display: none;
   }
-  .rd-terminal-box {
-    padding: 16px;
-  }
   /* Selectores: caja a todo el ancho, hasta 3 opciones por fila; las de
      una fila incompleta se estiran para no dejar celdas vacías. */
   .rd-segmented {
@@ -1516,10 +1573,6 @@ input:focus-visible {
     text-align: center;
     justify-content: center;
   }
-}
-.rd-terminal-row:hover,
-.rd-terminal-row:focus-visible {
-  background: rgb(var(--accent-rgb) / 0.08);
 }
 .rd-landing {
   padding: clamp(12px, 2vw, 16px) var(--gutter);
@@ -1557,7 +1610,7 @@ input:focus-visible {
   border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 999px;
   background: rgb(var(--fg-rgb) / 0.03);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   letter-spacing: 1px;
   color: var(--c-text-muted);
 }

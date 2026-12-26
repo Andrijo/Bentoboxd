@@ -18,6 +18,7 @@ export default function PlatformsPanel({ platformsData, movies, loading }) {
   return (
     <Panel
       id="rd-panel-streaming"
+      usesTmdb
       area="platforms"
       title={t.platformsPanel.title}
       subtitle={t.platformsPanel.subtitle}

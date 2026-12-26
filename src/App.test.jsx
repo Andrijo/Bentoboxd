@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { render, screen, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react"
 import App from "./App.jsx"
 import { fetchMetadataFromTMDB } from "./services/tmdb.js"
 
@@ -30,7 +30,7 @@ const METADATA = {
 
 function search(value) {
   fireEvent.change(screen.getByRole("textbox"), { target: { value } })
-  fireEvent.click(screen.getByRole("button", { name: "Generar" }))
+  fireEvent.click(screen.getByRole("button", { name: "Ver perfil" }))
 }
 
 beforeEach(() => {
@@ -83,7 +83,7 @@ describe("App", () => {
   it("indica qué falta si se busca con el campo vacío", () => {
     render(<App />)
 
-    fireEvent.click(screen.getByRole("button", { name: "Generar" }))
+    fireEvent.click(screen.getByRole("button", { name: "Ver perfil" }))
 
     expect(screen.getByRole("alert")).toHaveTextContent("Escribe un usuario")
     expect(screen.getByRole("textbox")).toHaveFocus()
@@ -97,7 +97,7 @@ describe("App", () => {
     fetchMetadataFromTMDB.mockResolvedValue(METADATA)
     render(<App />)
 
-    fireEvent.click(screen.getByRole("button", { name: "Generar" }))
+    fireEvent.click(screen.getByRole("button", { name: "Ver perfil" }))
     expect(screen.getByRole("alert")).toHaveTextContent("Escribe un usuario")
 
     fireEvent.click(screen.getByRole("button", { name: /Probar con/ }))
@@ -252,7 +252,66 @@ describe("App", () => {
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent)
 
-    expect(titles.indexOf("TOP GÉNEROS")).toBeLessThan(titles.indexOf("STREAMING"))
-    expect(titles.indexOf("STREAMING")).toBeLessThan(titles.indexOf("OPINIONES IMPOPULARES"))
+    expect(titles.filter((title) => /^[A-ZÉÍÓ ]+$|conoces/.test(title))).toEqual([
+      "RESUMEN",
+      "EVOLUCIÓN MENSUAL",
+      "TOP GÉNEROS",
+      "OPINIONES IMPOPULARES",
+      "MEJOR CALIFICADOS",
+      "TOP PAÍSES",
+      "TOP DIRECTORES",
+      "TOP REPARTO",
+      "STREAMING",
+      "¿Cuánto conoces estas películas?",
+    ])
+  })
+
+  it("con cobertura parcial avisa también en cada panel de TMDB", async () => {
+    fetchMetadataFromTMDB.mockResolvedValue({
+      ...METADATA,
+      coverage: { total: 2, matched: 1, failed: 0 },
+    })
+    render(<App />)
+
+    search("user")
+
+    expect(await screen.findAllByText("Datos parciales: 1 de 2 películas")).toHaveLength(7)
+  })
+
+  it("cierra el perfil con accesos a los juegos", async () => {
+    fetchMetadataFromTMDB.mockResolvedValue(METADATA)
+    render(<App />)
+    search("user")
+
+    const cta = await screen.findByRole("region", { name: "¿Cuánto conoces estas películas?" })
+    fireEvent.click(within(cta).getByRole("button", { name: "Quiz" }))
+
+    expect(window.location.hash).toBe("#quiz")
+    expect(await screen.findByRole("heading", { name: "QUIZ" })).toBeInTheDocument()
+  })
+
+  it("abre un perfil desde un enlace corto boxd.it", async () => {
+    fetchMetadataFromTMDB.mockResolvedValue(METADATA)
+    const feed = fetch.getMockImplementation()
+    fetch.mockImplementation((url) =>
+      url === "/api/resolve?code=aBc1"
+        ? Promise.resolve({ ok: true, status: 200, json: async () => ({ username: "ana" }) })
+        : feed(url),
+    )
+    render(<App />)
+
+    search("https://boxd.it/aBc1")
+
+    expect(await screen.findByRole("heading", { name: "@ana" })).toBeInTheDocument()
+    expect(window.location.search).toBe("?user=ana")
+  })
+
+  it("explica un enlace corto que no es de un perfil", async () => {
+    fetch.mockImplementation(() => Promise.resolve({ ok: false, status: 404 }))
+    render(<App />)
+
+    search("boxd.it/aBc1")
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("no lleva a un perfil")
   })
 })

@@ -94,6 +94,7 @@ export default function OpinionsPanel({ movies, loading }) {
   return (
     <Panel
       id="rd-panel-opiniones"
+      usesTmdb
       area="opinions"
       title={t.opinionsPanel.title}
       subtitle={!loading && compared > 0 && t.opinionsPanel.subtitle}
@@ -116,7 +117,7 @@ export default function OpinionsPanel({ movies, loading }) {
                     style={{
                       fontWeight: "inherit",
                       fontSize: "var(--fs-xs)",
-                      letterSpacing: "2px",
+                      letterSpacing: "0.5px",
                       color: "var(--c-text-muted)",
                       marginBottom: "12px",
                     }}

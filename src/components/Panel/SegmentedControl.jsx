@@ -29,7 +29,7 @@ export default function SegmentedControl({ label, options, value, onChange }) {
             cursor: "pointer",
             fontSize: "var(--fs-xs)",
             fontFamily: "var(--font-mono)",
-            letterSpacing: "1.5px",
+            letterSpacing: "0.5px",
             transition: "background 0.2s, border-color 0.2s, color 0.2s",
           }}
         >

@@ -10,8 +10,8 @@ export default function RecentProfiles({ profiles, onSelect, onRemove }) {
         id="rd-recent-title"
         style={{
           fontWeight: "inherit",
-          fontSize: "var(--fs-2xs)",
-          letterSpacing: "3px",
+          fontSize: "var(--fs-xs)",
+          letterSpacing: "0.5px",
           color: "var(--c-text-muted)",
           textTransform: "uppercase",
           marginBottom: "16px",

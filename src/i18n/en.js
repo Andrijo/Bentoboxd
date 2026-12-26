@@ -97,8 +97,8 @@ export default {
   search: {
     label: "Letterboxd username or profile URL",
     clear: "Clear field",
-    placeholder: "letterboxd.com/your-username or just your username",
-    submit: "Generate",
+    placeholder: "letterboxd.com/your-username, boxd.it or your username",
+    submit: "View profile",
     loading: "Loading",
     cancel: "Cancel",
     recents: "Recent",
@@ -126,6 +126,8 @@ export default {
       `We couldn't find @${user} on Letterboxd. Check the name and that the profile is public.`,
     rateLimited: "Too many searches in a row. Wait a minute and try again.",
     upstream: "Letterboxd isn't responding right now. Try again in a few minutes.",
+    shortLink:
+      "This short link doesn't point to a profile. Paste the username or letterboxd.com/username.",
     empty: (user) => `No films found in @${user}'s public diary.`,
     timeout: "Letterboxd took too long to respond. Try again.",
     unexpected: "Unexpected error",
@@ -136,6 +138,7 @@ export default {
   coverage: {
     base: (matched, total) => `Stats based on ${matched} of ${movieCount(total)}`,
     failed: (base, failed) => `${base}: TMDB didn't respond for ${failed}.`,
+    panel: (matched, total) => `Partial data: ${matched} of ${movieCount(total)}`,
     missing: (base) => `${base}: the rest aren't on TMDB.`,
   },
 
@@ -179,6 +182,13 @@ export default {
 
   sections: {
     label: "Profile sections",
+    groups: {
+      overview: "Overview",
+      movies: "Films",
+      tastes: "Tastes",
+      people: "People",
+      whereToWatch: "Where to watch",
+    },
     movies: "Films",
     summary: "Summary",
     monthly: "Over time",
@@ -191,9 +201,14 @@ export default {
     countries: "Countries",
   },
 
+  gamesCta: {
+    title: "How well do you know these films?",
+    lead: "Put yourself to the test with this profile's data.",
+  },
+
   movieViews: {
     label: "Film view",
-    options: { bento: "Bento", timeline: "Timeline", terminal: "Terminal" },
+    options: { bento: "Bento", timeline: "Timeline" },
     filteredCount: (shown, total) => `${shown} of ${total} films`,
     recentCount: (shown, total) => `${shown < total ? `${shown} of ${total}` : shown} recent films`,
     noMatches: "No films match these filters.",
@@ -243,22 +258,17 @@ export default {
     subtitle: (movies, genres) =>
       `${movieCount(movies)} · ${genres} genre${genres === 1 ? "" : "s"}`,
     chartType: "Chart type",
-    charts: { donut: "Donut", bar: "Bars", matrix: "Matrix", gauges: "Gauges" },
+    charts: { donut: "Donut", bar: "Bars" },
     loading: "Sorting genres…",
     empty: "No genre data available",
     donutLabel: "Genre pie chart",
     ofMovies: (percent) => `${percent} of films`,
-    matrixDetail: (count, percent) => `${movieCount(count)} (${percent})`,
-    matrixHint: "[ Tap or hover over a block ]",
-    ofMaximum: (percent) => `${percent}% of the top genre`,
     byFrequency: "Genres by frequency",
   },
 
   directorsPanel: {
     title: "TOP DIRECTORS",
     subtitle: "With at least 2 films",
-    viewLabel: "Director view",
-    views: { cards: "List", hologram: "Hologram" },
     loading: "Analyzing directors…",
     noneRepeated: "No director has at least 2 films in this profile.",
     empty: "No director data available",
@@ -272,8 +282,6 @@ export default {
 
   countriesPanel: {
     title: "TOP COUNTRIES",
-    viewLabel: "Country view",
-    views: { list: "List", nodes: "Sectors" },
     loading: "Tracking countries…",
     empty: "No country data available",
   },

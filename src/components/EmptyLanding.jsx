@@ -38,6 +38,13 @@ export default function EmptyLanding({
   // Con error solo quedan los recientes: el aviso ya ocupa el lugar del mensaje.
   return (
     <div className="rd-landing">
+      {/* Lo más probable para quien vuelve: junto al buscador. */}
+      <RecentProfiles
+        profiles={recentProfiles}
+        onSelect={onProfileSelect}
+        onRemove={onProfileRemove}
+      />
+
       {!error && (
         <>
           <FilmIcon />
@@ -58,12 +65,6 @@ export default function EmptyLanding({
           </button>
         </>
       )}
-
-      <RecentProfiles
-        profiles={recentProfiles}
-        onSelect={onProfileSelect}
-        onRemove={onProfileRemove}
-      />
     </div>
   )
 }

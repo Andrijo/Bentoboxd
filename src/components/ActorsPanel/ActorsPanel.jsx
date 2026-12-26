@@ -10,6 +10,7 @@ export default function ActorsPanel({ actors, movies, photos, loading }) {
   return (
     <Panel
       id="rd-panel-reparto"
+      usesTmdb
       area="actors"
       title={t.actorsPanel.title}
       bodyStyle={{ minHeight: "200px" }}

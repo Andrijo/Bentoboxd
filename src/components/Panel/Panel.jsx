@@ -1,4 +1,19 @@
-export default function Panel({ id, area, title, subtitle, actions, style, bodyStyle, children }) {
+import { useContext } from "react"
+import { CoverageContext } from "./coverageContext.js"
+
+export default function Panel({
+  id,
+  usesTmdb = false,
+  area,
+  title,
+  subtitle,
+  actions,
+  style,
+  bodyStyle,
+  children,
+}) {
+  const coverageNote = useContext(CoverageContext)
+
   return (
     <section
       aria-labelledby={id}
@@ -31,9 +46,9 @@ export default function Panel({ id, area, title, subtitle, actions, style, bodyS
           {subtitle && (
             <div
               style={{
-                fontSize: "var(--fs-2xs)",
+                fontSize: "var(--fs-xs)",
                 color: "var(--c-text-muted)",
-                letterSpacing: "2px",
+                letterSpacing: "0.5px",
                 marginTop: "4px",
                 fontFamily: "var(--font-mono)",
               }}
@@ -41,6 +56,7 @@ export default function Panel({ id, area, title, subtitle, actions, style, bodyS
               {subtitle}
             </div>
           )}
+          {usesTmdb && coverageNote && <p className="rd-panel-coverage">{coverageNote}</p>}
         </div>
         {actions}
       </div>

@@ -38,6 +38,15 @@ describe("EmptyLanding", () => {
     expect(onProfileRemove).toHaveBeenCalledWith("ana")
   })
 
+  it("muestra los recientes antes de la explicación", () => {
+    render(<EmptyLanding {...baseProps} recentProfiles={["ana"]} />)
+
+    expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
+      "Perfiles recientes",
+      "Tu Letterboxd, en un dashboard",
+    ])
+  })
+
   it("no se muestra mientras carga ni cuando ya hay películas", () => {
     const { container, rerender } = render(<EmptyLanding {...baseProps} loading />)
     expect(container).toBeEmptyDOMElement()

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from "react"
-import WatchlistPage from "./components/WatchlistPage/WatchlistPage.jsx"
 import AppHeader from "./components/AppHeader.jsx"
 import AppFooter from "./components/AppFooter.jsx"
 import SearchSection from "./components/SearchSection.jsx"
@@ -7,6 +6,7 @@ import MovieViews from "./components/MovieViews.jsx"
 import ProfileOverview from "./components/ProfileOverview.jsx"
 import SectionNav from "./components/SectionNav.jsx"
 import DataPanels from "./components/DataPanels.jsx"
+import GamesCta from "./components/GamesCta.jsx"
 import EmptyLanding from "./components/EmptyLanding.jsx"
 import ErrorNotice from "./components/ErrorNotice.jsx"
 import KeepAlive from "./components/KeepAlive.jsx"
@@ -15,6 +15,8 @@ import { useLetterboxdFeed } from "./hooks/useLetterboxdFeed.js"
 import { useTMDBMetadata } from "./hooks/useTMDBMetadata.js"
 import { useHashRoute } from "./hooks/useHashRoute.js"
 import { useOverscrollColor } from "./hooks/useOverscrollColor.js"
+import { usePreference } from "./hooks/usePreference.js"
+import { MOVIE_VIEWS } from "./constants/movieViews.js"
 import { useTheme } from "./hooks/useTheme.js"
 import { mergeMetadata } from "./utils/mergeMetadata.js"
 import { addRecentProfile, readRecentProfiles, saveRecentProfiles } from "./utils/recentProfiles.js"
@@ -23,9 +25,11 @@ import { useLanguage, useMessages } from "./i18n/index.js"
 
 // Páginas secundarias: se descargan al abrirlas, o antes, al apuntar a su pestaña.
 const PAGE_LOADERS = {
+  watchlist: () => import("./components/WatchlistPage/WatchlistPage.jsx"),
   quiz: () => import("./components/Quiz/Quiz.jsx"),
   "higher-lower": () => import("./HighLowGame.jsx"),
 }
+const WatchlistPage = lazy(PAGE_LOADERS.watchlist)
 const Quiz = lazy(PAGE_LOADERS.quiz)
 const HighLowGame = lazy(PAGE_LOADERS["higher-lower"])
 
@@ -39,7 +43,7 @@ export default function App() {
   const language = useLanguage()
   // Con un enlace compartido (?user=) el buscador arranca con ese usuario.
   const [url, setUrl] = useState(() => readProfileParam() || "")
-  const [movieViewMode, setMovieViewMode] = useState("bento")
+  const [movieViewMode, setMovieViewMode] = usePreference("movies", MOVIE_VIEWS)
   const [recentProfiles, setRecentProfiles] = useState(readRecentProfiles)
   const [route, navigate] = useHashRoute()
   const mainRef = useRef(null)
@@ -149,7 +153,6 @@ export default function App() {
   const displayMovies =
     language === "es" ? movies.map((m) => (m.titleEs ? { ...m, title: m.titleEs } : m)) : movies
 
-  const showGenrePanel = movies.length > 0 || metaLoading
   // Sin feed cargado (p. ej. al recargar en #quiz) solo existe el perfil.
   const hasMovies = movies.length > 0
   const page = hasMovies ? route : "profile"
@@ -215,30 +218,29 @@ export default function App() {
                 loading={metaLoading}
               />
               <SectionNav showTmdbSections={!genreError} />
-              <MovieViews
-                key={username}
+              <DataPanels
                 movies={displayMovies}
-                movieViewMode={movieViewMode}
-                username={username}
-                onViewModeChange={setMovieViewMode}
-              />
+                genres={genres}
+                directors={directors}
+                actors={actors}
+                countries={countries}
+                platforms={platforms}
+                photos={photos}
+                coverage={coverage}
+                loading={metaLoading}
+                error={genreError}
+                onRetry={() => loadMetadata(movies)}
+              >
+                <MovieViews
+                  key={username}
+                  movies={displayMovies}
+                  movieViewMode={movieViewMode}
+                  onViewModeChange={setMovieViewMode}
+                />
+              </DataPanels>
+              <GamesCta onNavigate={navigate} onPreload={preloadPage} />
             </>
           )}
-
-          <DataPanels
-            showGenrePanel={showGenrePanel}
-            movies={displayMovies}
-            genres={genres}
-            directors={directors}
-            actors={actors}
-            countries={countries}
-            platforms={platforms}
-            photos={photos}
-            coverage={coverage}
-            loadingGenres={metaLoading}
-            genreError={genreError}
-            onRetryMetadata={() => loadMetadata(movies)}
-          />
 
           <EmptyLanding
             loading={feedLoading}
@@ -252,7 +254,9 @@ export default function App() {
 
         {hasMovies && (
           <KeepAlive key={`watchlist:${username}`} active={page === "watchlist"}>
-            <WatchlistPage username={username} profileLoading={metaLoading} />
+            <Suspense fallback={<PageSkeleton />}>
+              <WatchlistPage username={username} profileLoading={metaLoading} />
+            </Suspense>
           </KeepAlive>
         )}
 

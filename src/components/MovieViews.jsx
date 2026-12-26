@@ -8,17 +8,11 @@ import { generateBentoLayout, VISIBLE_MOVIES } from "./BentoGrid/bentoPatterns.j
 import { useGridColumns, rowHeight } from "../hooks/useGridColumns.js"
 import { formatWatchedDate } from "../utils/formatters.js"
 import { NO_FILTERS, filterMovies } from "../utils/movieFilters.js"
+import { MOVIE_VIEWS } from "../constants/movieViews.js"
 import { useMessages } from "../i18n/index.js"
 import { staggerDelay } from "../utils/stagger.js"
 
-const VIEW_KEYS = ["bento", "timeline", "terminal"]
-
-export default function MovieViews({
-  movies: allMovies,
-  movieViewMode,
-  username,
-  onViewModeChange,
-}) {
+export default function MovieViews({ movies: allMovies, movieViewMode, onViewModeChange }) {
   const t = useMessages()
   const [showAll, setShowAll] = useState(false)
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -35,7 +29,7 @@ export default function MovieViews({
 
   const bentoLayout = generateBentoLayout(columns, movies.length, { compact })
   return (
-    <div style={{ padding: "32px var(--gutter)" }}>
+    <section aria-labelledby="rd-section-peliculas" style={{ padding: "8px var(--gutter) 32px" }}>
       <div
         style={{
           display: "flex",
@@ -52,8 +46,8 @@ export default function MovieViews({
           className="rd-section-anchor"
           aria-live="polite"
           style={{
-            fontSize: "var(--fs-2xs)",
-            letterSpacing: "3px",
+            fontSize: "var(--fs-xs)",
+            letterSpacing: "0.5px",
             color: "var(--c-text-bright)",
           }}
         >
@@ -64,7 +58,7 @@ export default function MovieViews({
 
         <SegmentedControl
           label={t.movieViews.label}
-          options={VIEW_KEYS.map((key) => ({ key, label: t.movieViews.options[key] }))}
+          options={MOVIE_VIEWS.map((key) => ({ key, label: t.movieViews.options[key] }))}
           value={movieViewMode}
           onChange={onViewModeChange}
         />
@@ -198,7 +192,7 @@ export default function MovieViews({
                   {movie.rewatch && (
                     <span
                       style={{
-                        fontSize: "var(--fs-2xs)",
+                        fontSize: "var(--fs-xs)",
                         letterSpacing: "1px",
                         color: "var(--c-text-muted)",
                         border: "1px solid rgb(var(--fg-rgb) / 0.2)",
@@ -241,87 +235,6 @@ export default function MovieViews({
         </div>
       )}
 
-      {movieViewMode === "terminal" && movies.length > 0 && (
-        <div className="rd-terminal-box rd-keep-dark">
-          <div className="rd-terminal-overlay" aria-hidden="true" />
-
-          <div
-            aria-hidden="true"
-            style={{
-              color: "var(--c-text-muted)",
-              fontSize: "var(--fs-2xs)",
-              marginBottom: "16px",
-            }}
-          >
-            root@sys:~# ./fetch_logs.sh --user={username} --limit={movies.length}
-            <br />
-            [OK] Connected to Letterboxd mainframe...
-            <br />
-            [OK] Downloading secure logs...
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {movies.map((movie, i) => (
-              <a
-                key={movie.link}
-                href={movie.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rd-terminal-row"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  textDecoration: "none",
-                  padding: "6px 0",
-                  borderBottom: "1px dashed rgb(var(--fg-rgb) / 0.15)",
-                  fontSize: "var(--fs-xs)",
-                  color: "var(--c-accent)",
-                  animation: "fadeSlideIn 0.1s ease both",
-                  animationDelay: staggerDelay(i, 20),
-                }}
-              >
-                <span
-                  style={{ display: "flex", gap: "12px", overflow: "hidden", whiteSpace: "nowrap" }}
-                >
-                  <span style={{ color: "var(--c-text-muted)" }}>
-                    [{String(i + 1).padStart(2, "0")}]
-                  </span>
-                  <span
-                    style={{ textOverflow: "ellipsis", overflow: "hidden", color: "var(--c-text)" }}
-                  >
-                    {movie.title}
-                  </span>
-                </span>
-                <span style={{ display: "flex", gap: "16px", flexShrink: 0 }}>
-                  <span style={{ color: "var(--c-text-muted)" }}>{movie.year || "----"}</span>
-                  <span
-                    style={{ color: "var(--c-text-bright)", width: "40px", textAlign: "right" }}
-                  >
-                    {movie.rating ? (
-                      <span role="img" aria-label={t.common.stars(movie.rating)}>
-                        {movie.rating}★
-                      </span>
-                    ) : (
-                      <>
-                        <span aria-hidden="true">—</span>
-                        <span className="rd-sr-only">{t.common.unrated}</span>
-                      </>
-                    )}
-                  </span>
-                </span>
-                <span className="rd-sr-only">{t.common.opensInLetterboxd}</span>
-              </a>
-            ))}
-          </div>
-          <div
-            aria-hidden="true"
-            style={{ color: "var(--c-accent)", marginTop: "12px", animation: "pulse 1s infinite" }}
-          >
-            _
-          </div>
-        </div>
-      )}
-
       {canShowAll && (
         <div className="rd-movies-more">
           <button
@@ -333,6 +246,6 @@ export default function MovieViews({
           </button>
         </div>
       )}
-    </div>
+    </section>
   )
 }

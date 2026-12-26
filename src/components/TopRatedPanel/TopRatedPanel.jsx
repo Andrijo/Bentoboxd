@@ -16,7 +16,7 @@ function RankedList({ title, items, photos }) {
         style={{
           fontWeight: "inherit",
           fontSize: "var(--fs-xs)",
-          letterSpacing: "2px",
+          letterSpacing: "0.5px",
           color: "var(--c-text-muted)",
           marginBottom: "12px",
         }}
@@ -105,6 +105,7 @@ export default function TopRatedPanel({ movies, photos = {}, loading }) {
   return (
     <Panel
       id="rd-panel-mejor-calificados"
+      usesTmdb
       area="toprated"
       title={t.topRatedPanel.title}
       subtitle={!loading && hasData && t.topRatedPanel.subtitle}

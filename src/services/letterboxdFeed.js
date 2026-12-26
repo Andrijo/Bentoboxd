@@ -3,6 +3,7 @@ import {
   extractPoster,
   extractRating,
   isValidUsername,
+  parseShortLink,
   parseUsername,
   safeFilmLink,
 } from "./letterboxd.js"
@@ -92,8 +93,22 @@ function parseFeed(xmlText) {
     .map(parseItem)
 }
 
+async function resolveShortLink(code, signal) {
+  let res
+  try {
+    res = await fetch(`/api/resolve?code=${code}`, { signal })
+  } catch {
+    throw feedError((m) => m.feedErrors.offline)
+  }
+  if (res.status === 404) throw permanentError((m) => m.feedErrors.shortLink)
+  if (res.status === 429) throw feedError((m) => m.feedErrors.rateLimited)
+  if (!res.ok) throw feedError((m) => m.feedErrors.upstream)
+  return (await res.json()).username
+}
+
 async function requestFeed(input, signal) {
-  const username = parseUsername(input)
+  const code = parseShortLink(input)
+  const username = code ? await resolveShortLink(code, signal) : parseUsername(input)
 
   // Evita una petición que el proxy rechazaría de todos modos.
   if (!isValidUsername(username)) throw permanentError((m) => m.feedErrors.invalidUser)

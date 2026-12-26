@@ -17,8 +17,8 @@ const movies = [1, 2, 3].map((n) => ({
 }))
 
 const button = (name) => screen.getByRole("button", { name })
-const higher = () => button(/Higher/)
-const lower = () => button(/Lower/)
+const higher = () => button("Mayor")
+const lower = () => button("Menor")
 
 describe("HighLowGame", () => {
   it("espera a que el usuario avance tras cada respuesta", () => {

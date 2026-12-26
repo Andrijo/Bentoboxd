@@ -3,6 +3,7 @@ import babel from "@rolldown/plugin-babel"
 import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { buildTmdbUpstreamUrl } from "./api/_lib/tmdbUpstream.js"
 import { resolveAvailability } from "./api/_lib/availability.js"
+import { resolveShortLink } from "./api/_lib/shortLink.js"
 import { fetchWatchlistPage } from "./api/_lib/watchlistPage.js"
 
 const TMDB_PROXY_PREFIX = "/api/tmdb"
@@ -51,12 +52,16 @@ export default defineConfig(({ mode }) => {
     },
   }
 
-  const serveWatchlist = {
-    name: "serve-watchlist",
+  const serveApi = {
+    name: "serve-api",
     configureServer(server) {
       server.middlewares.use("/api/watchlist", async (req, res) => {
         const { searchParams } = new URL(req.originalUrl, "http://localhost")
         sendJson(res, await fetchWatchlistPage(Object.fromEntries(searchParams)))
+      })
+      server.middlewares.use("/api/resolve", async (req, res) => {
+        const { searchParams } = new URL(req.originalUrl, "http://localhost")
+        sendJson(res, await resolveShortLink(Object.fromEntries(searchParams)))
       })
       server.middlewares.use("/api/availability", async (req, res) => {
         const payload = await readJson(req)
@@ -66,12 +71,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [
-      react(),
-      babel({ presets: [reactCompilerPreset()] }),
-      rejectDisallowedTmdb,
-      serveWatchlist,
-    ],
+    plugins: [react(), babel({ presets: [reactCompilerPreset()] }), rejectDisallowedTmdb, serveApi],
     server: {
       proxy: {
         "/rss-proxy": {

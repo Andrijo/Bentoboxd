@@ -75,7 +75,7 @@ export default {
       profile: "Perfil",
       watchlist: "Watchlist",
       quiz: "Quiz",
-      "higher-lower": "Higher or Lower",
+      "higher-lower": "¿Mayor o menor?",
     },
     toDarkLabel: "Cambiar a tema oscuro",
     toDarkTitle: "Tema oscuro",
@@ -97,8 +97,8 @@ export default {
   search: {
     label: "Usuario o URL de perfil de Letterboxd",
     clear: "Limpiar campo",
-    placeholder: "letterboxd.com/tu-usuario o solo tu usuario",
-    submit: "Generar",
+    placeholder: "letterboxd.com/tu-usuario, boxd.it o tu usuario",
+    submit: "Ver perfil",
     loading: "Cargando",
     cancel: "Cancelar",
     recents: "Recientes",
@@ -126,6 +126,7 @@ export default {
       `No encontramos a @${user} en Letterboxd. Revisa el nombre o que el perfil sea público.`,
     rateLimited: "Demasiadas búsquedas seguidas. Espera un minuto e inténtalo de nuevo.",
     upstream: "Letterboxd no responde en este momento. Inténtalo de nuevo en unos minutos.",
+    shortLink: "Este enlace corto no lleva a un perfil. Pega el usuario o letterboxd.com/usuario.",
     empty: (user) => `No se encontraron películas en el diario público de @${user}.`,
     timeout: "Letterboxd tardó demasiado en responder. Inténtalo de nuevo.",
     unexpected: "Error inesperado",
@@ -136,6 +137,7 @@ export default {
   coverage: {
     base: (matched, total) => `Estadísticas basadas en ${matched} de ${movieCount(total)}`,
     failed: (base, failed) => `${base}: TMDB no respondió para ${failed}.`,
+    panel: (matched, total) => `Datos parciales: ${matched} de ${movieCount(total)}`,
     missing: (base) => `${base}: el resto no aparece en TMDB.`,
   },
 
@@ -179,6 +181,13 @@ export default {
 
   sections: {
     label: "Secciones del perfil",
+    groups: {
+      overview: "Resumen",
+      movies: "Películas",
+      tastes: "Gustos",
+      people: "Personas",
+      whereToWatch: "Dónde ver",
+    },
     movies: "Películas",
     summary: "Resumen",
     monthly: "Evolución",
@@ -191,9 +200,14 @@ export default {
     countries: "Países",
   },
 
+  gamesCta: {
+    title: "¿Cuánto conoces estas películas?",
+    lead: "Ponte a prueba con los datos de este perfil.",
+  },
+
   movieViews: {
     label: "Vista de películas",
-    options: { bento: "Bento", timeline: "Línea de tiempo", terminal: "Terminal" },
+    options: { bento: "Bento", timeline: "Línea de tiempo" },
     filteredCount: (shown, total) => `${shown} de ${total} películas`,
     recentCount: (shown, total) =>
       `${shown < total ? `${shown} de ${total}` : shown} películas recientes`,
@@ -244,22 +258,17 @@ export default {
     subtitle: (movies, genres) =>
       `${movieCount(movies)} · ${genres} género${genres === 1 ? "" : "s"}`,
     chartType: "Tipo de gráfico",
-    charts: { donut: "Dona", bar: "Barras", matrix: "Matriz", gauges: "Medidores" },
+    charts: { donut: "Dona", bar: "Barras" },
     loading: "Clasificando géneros…",
     empty: "Sin datos de géneros disponibles",
     donutLabel: "Gráfico de pastel de géneros",
     ofMovies: (percent) => `${percent} de las películas`,
-    matrixDetail: (count, percent) => `${count} nodos detectados (${percent})`,
-    matrixHint: "[ Toca o pasa el cursor sobre un nodo ]",
-    ofMaximum: (percent) => `${percent}% del máximo`,
     byFrequency: "Géneros por frecuencia",
   },
 
   directorsPanel: {
     title: "TOP DIRECTORES",
     subtitle: "Con al menos 2 películas",
-    viewLabel: "Vista de directores",
-    views: { cards: "Lista", hologram: "Holograma" },
     loading: "Analizando directores…",
     noneRepeated: "Ningún director tiene al menos 2 películas en este perfil.",
     empty: "Sin datos de directores disponibles",
@@ -273,8 +282,6 @@ export default {
 
   countriesPanel: {
     title: "TOP PAÍSES",
-    viewLabel: "Vista de países",
-    views: { list: "Lista", nodes: "Sectores" },
     loading: "Rastreando países…",
     empty: "Sin datos de origen disponibles",
   },
@@ -362,8 +369,8 @@ export default {
   },
 
   highLow: {
-    label: "Higher or Lower",
-    title: "HIGHER OR LOWER",
+    label: "¿Mayor o menor?",
+    title: "¿MAYOR O MENOR?",
     category: "Categoría",
     categories: {
       rating: {
@@ -380,7 +387,7 @@ export default {
       year: {
         label: "Estreno",
         unit: "Estreno",
-        desc: "Adivina qué película se estrenó más recientemente (Higher = más nueva).",
+        desc: "Adivina qué película se estrenó más recientemente (Mayor = más nueva).",
         sub: "Según la fecha de estreno oficial en cines.",
       },
     },
@@ -388,15 +395,15 @@ export default {
     less: "Menos",
     popular: "popular",
     popularityReveal: (title, verdict, rival) => `${title} es ${verdict} popular que ${rival}`,
-    higherLabel: "Higher (mayor)",
-    lowerLabel: "Lower (menor)",
+    higherLabel: "Mayor",
+    lowerLabel: "Menor",
     streak: (streak) => `Racha: ${streak}`,
     streakResetNote: "Cambiar de categoría reinicia la racha.",
     allCorrect: "¡HAS ACERTADO TODO!",
     gameOver: "JUEGO TERMINADO",
     finalStreak: (streak) => `Racha final: ${streak}`,
     hiddenValue: "Valor oculto",
-    shortcuts: "Atajos: ↑ Higher · ↓ Lower",
+    shortcuts: "Atajos: ↑ Mayor · ↓ Menor",
     statusFinished: (won, streak) =>
       `${won ? "¡Has completado el juego!" : "Fin del juego"}. Racha final: ${streak}.`,
     statusCorrect: (reveal, streak) => `Correcto. ${reveal}. Racha: ${streak}.`,

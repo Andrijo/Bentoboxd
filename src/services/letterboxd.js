@@ -11,6 +11,15 @@ export function parseUsername(input) {
   return match ? match[1] : raw.replace(/^@/, "")
 }
 
+/** Código de un enlace corto `boxd.it/…`, como los que comparte la app móvil, o null. */
+export function parseShortLink(input) {
+  return (
+    (input || "")
+      .trim()
+      .match(/^(?:https?:\/\/)?(?:www\.)?boxd\.it\/([A-Za-z0-9]{1,12})\/?$/i)?.[1] || null
+  )
+}
+
 /**
  * Construye la URL del feed RSS a través del proxy.
  *
